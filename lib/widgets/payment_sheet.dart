@@ -65,7 +65,6 @@ class _PaymentSheetState extends State<PaymentSheet> {
   bool _razorpayReady = false;
 
   // Payment waiting state
-  bool _waitingForPayment = false;
   String? _pendingUpiId;
   String? _pendingTxnRef;
 
@@ -97,7 +96,6 @@ class _PaymentSheetState extends State<PaymentSheet> {
   void _handleRazorpaySuccess(PaymentSuccessResponse response) {
     if (!mounted) return;
     setState(() {
-      _waitingForPayment = false;
       _launchingApp = null;
     });
     final txnId = response.paymentId ?? _pendingTxnRef ?? 'TXN_${DateTime.now().millisecondsSinceEpoch}';
@@ -115,7 +113,6 @@ class _PaymentSheetState extends State<PaymentSheet> {
   void _handleRazorpayFailure(PaymentFailureResponse response) {
     if (!mounted) return;
     setState(() {
-      _waitingForPayment = false;
       _launchingApp = null;
     });
     final code = response.code ?? 0;
@@ -135,7 +132,6 @@ class _PaymentSheetState extends State<PaymentSheet> {
   void _handleExternalWallet(ExternalWalletResponse response) {
     if (!mounted) return;
     setState(() {
-      _waitingForPayment = false;
       _launchingApp = null;
     });
   }
@@ -196,7 +192,6 @@ class _PaymentSheetState extends State<PaymentSheet> {
       // ── RAZORPAY COLLECT: sends payment request to customer's UPI app ──
       setState(() {
         _launchingApp = 'manual';
-        _waitingForPayment = true;
       });
       _razorpayService.initiateUpiCollect(
         customerVpa: customerVpa,
@@ -443,47 +438,6 @@ class _PaymentSheetState extends State<PaymentSheet> {
     );
   }
 
-  void _showNoAppMessage({String? txnRef, String? method}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF1F2937) : Colors.white;
-    final text = isDark ? Colors.white : const Color(0xFF0F172A);
-    final sub = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          'No UPI App Found',
-          style: TextStyle(color: text, fontWeight: FontWeight.w800),
-          textAlign: TextAlign.center,
-        ),
-        content: Text(
-          'We couldn\'t find any UPI apps installed on this device. Please use another payment method.',
-          style: TextStyle(color: sub, fontSize: 13),
-          textAlign: TextAlign.center,
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            style: FilledButton.styleFrom(
-              backgroundColor: _primaryColor,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
-            child: const Text(
-              'OK',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   void _showPaymentFailed(Map<String, dynamic> response) {
     final isDark = Theme.of(context).brightness == Brightness.dark;

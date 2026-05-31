@@ -75,10 +75,10 @@ class _ProductCardState extends State<ProductCard> {
       child: Card(
         elevation: isDark ? 0 : 4,
         color: cardColor,
-        shadowColor: Colors.black.withOpacity(0.1),
+        shadowColor: Colors.black.withValues(alpha: 0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.r),
-          side: isDark ? BorderSide(color: const Color(0xFF45A29E).withOpacity(0.2)) : BorderSide.none,
+          side: isDark ? BorderSide(color: const Color(0xFF45A29E).withValues(alpha: 0.2)) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: IgnorePointer(
@@ -117,7 +117,7 @@ class _ProductCardState extends State<ProductCard> {
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
                           decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.9),
+                            color: Colors.red.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(4.r),
                           ),
                           child: Text(
@@ -152,7 +152,7 @@ class _ProductCardState extends State<ProductCard> {
                         Container(
                           height: 36.h,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2563EB).withOpacity(0.1),
+                            color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8.r),
                             border: Border.all(color: const Color(0xFF2563EB)),
                           ),
