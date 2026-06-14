@@ -8,6 +8,8 @@ import '../widgets/custom_drawer.dart';
 import '../models/product.dart';
 import '../widgets/product_card.dart';
 import '../services/catalog_seeder.dart';
+import '../services/local_product_cache.dart';
+import '../services/connectivity_service.dart';
 import '../l10n/app_strings.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -19,18 +21,6 @@ class CatalogScreen extends StatefulWidget {
 }
 
 const int _kCatalogProductQueryLimit = 500;
-
-List<String> _categoriesFromProductDocs(List<QueryDocumentSnapshot<Object?>> docs) {
-  final names = <String>{};
-  for (final doc in docs) {
-    final data = doc.data() as Map<String, dynamic>;
-    if (data['isAvailable'] == false) continue;
-    final c = (data['category'] ?? '').toString().trim();
-    if (c.isNotEmpty) names.add(c);
-  }
-  final sorted = names.toList()..sort();
-  return ['All', ...sorted];
-}
 
 class _CatalogScreenState extends State<CatalogScreen> {
   String _searchQuery = "";
@@ -168,26 +158,52 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
           ),
+          // Offline indicator
+          ListenableBuilder(
+            listenable: ConnectivityService(),
+            builder: (context, _) {
+              final isOnline = ConnectivityService().isOnline;
+              if (!isOnline) {
+                return Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(12.w),
+                  color: Colors.orange.shade100,
+                  child: Row(
+                    children: [
+                      Icon(Icons.cloud_off, color: Colors.orange.shade700, size: 20),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: Text(
+                          'Offline Mode - Showing cached items',
+                          style: TextStyle(color: Colors.orange.shade700, fontWeight: FontWeight.w600, fontSize: 13.sp),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance.collection('products').limit(_kCatalogProductQueryLimit).snapshots(),
+            child: FutureBuilder<List<Product>>(
+              future: _loadProductsOfflineFirst(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) return Center(child: Text('Error loading catalog.', style: TextStyle(color: textColor)));
-                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFF2563EB)));
+                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Color(0xFF2563EB)));
 
-                final docs = snapshot.data?.docs ?? [];
-                final categories = _categoriesFromProductDocs(docs);
+                final docs = snapshot.data ?? [];
+                final categories = _categoriesFromProducts(docs);
                 if (!categories.contains(_selectedCategory)) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) setState(() => _selectedCategory = 'All');
                   });
                 }
 
-                final filteredProducts = docs.where((doc) {
-                  final data = doc.data() as Map<String, dynamic>;
-                  final name = (data['name'] ?? '').toString().toLowerCase();
-                  final category = (data['category'] ?? '').toString();
-                  final isAvailable = data['isAvailable'] ?? true;
+                final filteredProducts = docs.where((product) {
+                  final name = product.name.toLowerCase();
+                  final category = product.category;
+                  final isAvailable = product.isAvailable;
 
                   if (!isAvailable) return false;
                   return name.contains(_searchQuery) && (_selectedCategory == "All" || category == _selectedCategory);
@@ -230,14 +246,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.h, bottom: 100.h),
                               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
-                                childAspectRatio: MediaQuery.of(context).size.width > 600 ? 0.55 : 0.48, // Taller to prevent overflow
+                                childAspectRatio: MediaQuery.of(context).size.width > 600 ? 0.55 : 0.48,
                                 crossAxisSpacing: 16.w,
                                 mainAxisSpacing: 16.h,
                               ),
                               itemCount: filteredProducts.length,
                               itemBuilder: (context, index) {
-                                final data = filteredProducts[index].data() as Map<String, dynamic>;
-                                final product = Product.fromMap(filteredProducts[index].id, data);
+                                final product = filteredProducts[index];
                                 final baseVariant = product.variants.isNotEmpty ? product.variants.first : null;
                                 final cartKey = baseVariant != null ? '${product.id}_${baseVariant.id}' : '';
                                 final currentQty = (_cartMap[cartKey]?['quantity'] as num?)?.toDouble() ?? 0.0;
@@ -262,4 +277,95 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
     );
   }
+
+  /// Load products: cache first, then fetch from Firestore
+  Future<List<Product>> _loadProductsOfflineFirst() async {
+    // Step 1: Try to load from local cache
+    final cachedProducts = await LocalProductCache.loadProducts();
+    if (cachedProducts.isNotEmpty) {
+      print('CATALOG: Loaded ${cachedProducts.length} products from cache');
+      
+      // Step 2: In background, fetch from Firestore if online and cache is old
+      _syncProductsInBackground();
+      
+      return cachedProducts;
+    }
+
+    // Step 3: If cache is empty, try to fetch from Firestore
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('products')
+          .limit(_kCatalogProductQueryLimit)
+          .get();
+
+      final products = snapshot.docs
+          .map((doc) => Product.fromMap(doc.id, doc.data()))
+          .where((p) => p.isAvailable)
+          .toList();
+
+      if (products.isNotEmpty) {
+        await LocalProductCache.saveProducts(products);
+        print('CATALOG: Loaded ${products.length} products from Firestore and cached');
+      }
+
+      return products;
+    } catch (e) {
+      print('CATALOG ERROR: Failed to fetch from Firestore: $e');
+      return [];
+    }
+  }
+
+  /// Sync products in background if online and cache is old
+  Future<void> _syncProductsInBackground() async {
+    if (!ConnectivityService().isOnline) return;
+
+    final isValid = await LocalProductCache.isCacheValid();
+    if (isValid) return;
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('products')
+          .limit(_kCatalogProductQueryLimit)
+          .get();
+
+      final products = snapshot.docs
+          .map((doc) => Product.fromMap(doc.id, doc.data()))
+          .where((p) => p.isAvailable)
+          .toList();
+
+      if (products.isNotEmpty) {
+        await LocalProductCache.saveProducts(products);
+        print('CATALOG: Background sync complete - cached ${products.length} products');
+        
+        if (mounted) setState(() {});
+      }
+    } catch (e) {
+      print('CATALOG: Background sync failed: $e');
+    }
+  }
+
+  /// Extract categories from products
+  List<String> _categoriesFromProducts(List<Product> products) {
+    final names = <String>{};
+    for (final product in products) {
+      if (product.isAvailable && product.category.isNotEmpty) {
+        names.add(product.category);
+      }
+    }
+    final sorted = names.toList()..sort();
+    return ['All', ...sorted];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    ConnectivityService().startMonitoring();
+  }
+
+  @override
+  void dispose() {
+    ConnectivityService().stopMonitoring();
+    super.dispose();
+  }
 }
+

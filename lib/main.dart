@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'screens/splash_screen.dart';
 import 'providers/language_provider.dart';
 import 'services/catalog_seeder.dart';
+import 'services/connectivity_service.dart';
+import 'services/pickup_reminder_service.dart';
 
 // Global Master Switch for Light/Dark Mode
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.light);
@@ -14,12 +16,18 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   
+  // Initialize pickup reminder service for notifications
+  await PickupReminderService.initialize();
+  
   // Force sync the database on startup
   await seedInitialProducts();
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => LanguageProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
+        ChangeNotifierProvider(create: (_) => ConnectivityService()..startMonitoring()),
+      ],
       child: const ShudhApp(),
     ),
   );

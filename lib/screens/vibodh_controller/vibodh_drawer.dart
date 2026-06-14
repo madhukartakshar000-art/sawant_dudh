@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../screens/login_screen.dart';
+import 'vibodh_notification_tracker.dart';
 
 class VibodhDrawer extends StatelessWidget {
   final int currentIndex;
@@ -45,6 +46,8 @@ class VibodhDrawer extends StatelessWidget {
                   title: 'Shop Settings',
                   index: 3,
                 ),
+                const Divider(color: Colors.white10, height: 24),
+                _buildNotificationTrackerItem(context),
               ],
             ),
           ),
@@ -132,6 +135,48 @@ class VibodhDrawer extends StatelessWidget {
                   color: isSelected ? Colors.white : const Color(0xFFCBD5E1),
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotificationTrackerItem(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: InkWell(
+        onTap: () {
+          Navigator.pop(context);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AdminNotificationTracker(
+                onOpenDrawer: () => Navigator.pop(context),
+              ),
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.notifications_rounded, color: Color(0xFF8B5CF6), size: 22),
+              const SizedBox(width: 16),
+              Text(
+                'Notification Tracker',
+                style: GoogleFonts.inter(
+                  color: const Color(0xFF8B5CF6),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

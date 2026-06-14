@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // ADDED: Required for database stamping
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:smart_auth/smart_auth.dart';
 
 import 'gatekeeper.dart';
 import '../l10n/app_strings.dart';
+import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,37 +17,12 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final AuthService _authService = AuthService();
 
   bool _isLoading = false;
   bool _isOtpSent = false;
   String? _verificationId;
   int? _forceResendingToken;
-
-  String _formatIndianPhoneNumber(String rawPhone) {
-    final digitsOnly = rawPhone.replaceAll(RegExp(r'\D'), '');
-    return '+91$digitsOnly';
-  }
-
-  // Admin phone numbers — these get role:'admin' on first login
-  static const List<String> _adminPhones = ['+919921742331'];
-
-  // Securely stamps the user role on their first login
-  Future<void> _stampUserInDatabase(User user) async {
-    final userDoc = FirebaseFirestore.instance.collection('users').doc(user.uid);
-    final snapshot = await userDoc.get();
-
-    if (!snapshot.exists) {
-      final isAdmin = _adminPhones.contains(user.phoneNumber);
-      await userDoc.set({
-        'phone': user.phoneNumber,
-        'role': isAdmin ? 'admin' : 'customer',
-        'current_bill_total': 0.0,
-        'credit_limit': isAdmin ? 999999.0 : 0.0,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    }
-  }
 
   Future<void> _sendOtp() async {
     final digitsOnly = _phoneController.text.replaceAll(RegExp(r'\D'), '');
@@ -53,22 +30,25 @@ class _LoginScreenState extends State<LoginScreen> {
       _showErrorSnackBar('Please enter a valid 10-digit mobile number.');
       return;
     }
-    final formattedPhone = _formatIndianPhoneNumber(digitsOnly);
+
     setState(() => _isLoading = true);
 
     try {
-      await _auth.verifyPhoneNumber(
-        phoneNumber: formattedPhone,
-        verificationCompleted: (PhoneAuthCredential credential) async {
+      await _authService.sendOtp(
+        phoneNumber: _phoneController.text,
+        onCodeSent: (String verificationId, int? resendToken) {
+          if (!mounted) return;
+          setState(() {
+            _verificationId = verificationId;
+            _forceResendingToken = resendToken;
+            _isOtpSent = true;
+          });
+          // Immediately start listening for the SMS
+          _listenForIncomingOtp();
+        },
+        onVerificationCompleted: (PhoneAuthCredential credential) async {
           try {
-            // UPDATED: Stamp user during auto-verification
-            final userCredential = await _auth.signInWithCredential(credential);
-            if (!mounted) return;
-            
-            if (userCredential.user != null) {
-              await _stampUserInDatabase(userCredential.user!);
-            }
-            
+            final userCredential = await _authService.signInWithCredential(credential);
             if (!mounted) return;
             _showSuccessSnackBar();
             _navigateToGatekeeper();
@@ -77,19 +57,11 @@ class _LoginScreenState extends State<LoginScreen> {
             _showErrorSnackBar('Verification failed: ${e.toString()}');
           }
         },
-        verificationFailed: (FirebaseAuthException e) {
+        onVerificationFailed: (FirebaseAuthException e) {
           if (!mounted) return;
           _showErrorSnackBar(e.message ?? 'Authentication failed.');
         },
-        codeSent: (String verificationId, int? resendToken) {
-          if (!mounted) return;
-          setState(() {
-            _verificationId = verificationId;
-            _forceResendingToken = resendToken;
-            _isOtpSent = true;
-          });
-        },
-        codeAutoRetrievalTimeout: (String verificationId) {
+        onCodeAutoRetrievalTimeout: (String verificationId) {
           _verificationId = verificationId;
         },
         forceResendingToken: _forceResendingToken,
@@ -98,6 +70,19 @@ class _LoginScreenState extends State<LoginScreen> {
       _showErrorSnackBar('Unable to send OTP.');
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  /// Listen for incoming SMS and auto-fill the OTP
+  Future<void> _listenForIncomingOtp() async {
+    final otp = await _authService.listenForOtpFromSms();
+    
+    if (otp != null && otp.isNotEmpty && mounted) {
+      setState(() {
+        _otpController.text = otp;
+      });
+      // Automatically verify the OTP
+      await _verifyOtp();
     }
   }
 
@@ -110,16 +95,10 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final credential = PhoneAuthProvider.credential(
+      await _authService.verifyOtpAndSignIn(
         verificationId: _verificationId!,
         smsCode: otp,
       );
-      
-      // UPDATED: Stamp user during manual OTP entry
-      final userCredential = await _auth.signInWithCredential(credential);
-      if (userCredential.user != null) {
-        await _stampUserInDatabase(userCredential.user!);
-      }
       
       if (!mounted) return;
       _showSuccessSnackBar();
@@ -214,10 +193,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.phone,
                           maxLength: 10,
                           enabled: !_isLoading,
+                          onTap: () async {
+                            // Auto-read phone from SIM when user taps the field
+                            final simPhone = await _authService.requestPhoneNumberFromSim();
+                            if (simPhone != null && mounted) {
+                              final digitsOnly = simPhone.replaceAll(RegExp(r'\D'), '');
+                              if (digitsOnly.length >= 10) {
+                                setState(() {
+                                  _phoneController.text = digitsOnly.substring(digitsOnly.length - 10);
+                                });
+                              }
+                            }
+                          },
                           decoration: InputDecoration(
                             prefixText: '+91 ',
                             prefixStyle: const TextStyle(fontWeight: FontWeight.w700, color: Colors.black),
-                            hintText: 'Enter Mobile Number',
+                            hintText: 'Tap to auto-read from SIM',
                             filled: true,
                             fillColor: const Color(0xFFF3F4F6),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),

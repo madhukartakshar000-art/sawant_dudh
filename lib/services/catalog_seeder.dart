@@ -1,10 +1,24 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/product.dart';
+import 'local_product_cache.dart';
 
 Future<void> seedInitialProducts() async {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
-  final WriteBatch batch = firestore.batch();
   final CollectionReference productsRef = firestore.collection('products');
+
+  try {
+    // Check if products already exist to avoid redundant seeding
+    final snapshot = await productsRef.limit(1).get();
+    if (snapshot.docs.isNotEmpty) {
+      print("SYSTEM: Catalog already exists, skipping seed.");
+      return;
+    }
+  } catch (e) {
+    print("SYSTEM: Could not check existing products: $e. Skipping seed.");
+    return;
+  }
+
+  final WriteBatch batch = firestore.batch();
 
   // Define the raw catalog
   final List<Product> initialCatalog = [
@@ -76,5 +90,9 @@ Future<void> seedInitialProducts() async {
   }
 
   await batch.commit();
+  
+  // Cache products locally for offline access
+  await LocalProductCache.saveProducts(initialCatalog);
+  
   print("SYSTEM: Initial catalog seeded successfully.");
 }

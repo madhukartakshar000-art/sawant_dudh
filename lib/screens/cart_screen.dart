@@ -6,6 +6,10 @@ import 'dart:math';
 import '../screens/upi_payment_waiting_screen.dart';
 import '../widgets/payment_sheet.dart';
 import '../l10n/app_strings.dart';
+import '../services/offline_order_queue.dart';
+import '../services/connectivity_service.dart';
+import '../services/whatsapp_notification_service.dart';
+import '../services/pickup_reminder_service.dart';
 
 class CartScreen extends StatefulWidget {
   final Map<String, Map<String, dynamic>> cartMap;
@@ -98,6 +102,24 @@ class _CartScreenState extends State<CartScreen> {
   String _displayDate(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
+  /// Parse pickup time string (e.g., "4:00 PM") to DateTime
+  DateTime _parsePickupTime(String timeString, DateTime baseDate) {
+    try {
+      final parts = timeString.split(':');
+      var hour = int.parse(parts[0]);
+      final minute = int.parse(parts[1].split(' ')[0]);
+      final period = timeString.contains('PM') ? 'PM' : 'AM';
+      
+      if (period == 'PM' && hour != 12) hour += 12;
+      if (period == 'AM' && hour == 12) hour = 0;
+      
+      return DateTime(baseDate.year, baseDate.month, baseDate.day, hour, minute);
+    } catch (e) {
+      print('Error parsing pickup time: $e');
+      return baseDate.add(const Duration(hours: 2));
+    }
+  }
+
   Future<void> _openPaymentSheet(bool canUseCredit) async {
     // Validate pre-booking date
     if (_isPreBooking && _selectedDeliveryDate == null) {
@@ -133,7 +155,10 @@ class _CartScreenState extends State<CartScreen> {
       final user = FirebaseAuth.instance.currentUser;
       final shortOrderId = 'SD-${Random().nextInt(9000) + 1000}';
 
-      // Determine order status
+      // ─── CHECK IF ONLINE ─────────────────────────────────────────
+      final isOnline = ConnectivityService().isOnline;
+      
+      // Prepare order data (common to both online and offline)
       final bool isActualPrebook =
           _isPreBooking && _selectedDeliveryDate != null;
       final bool isUpiPending = method == 'upi_pending';
@@ -147,9 +172,8 @@ class _CartScreenState extends State<CartScreen> {
         orderStatus = 'PENDING';
       }
 
-      // For same-day: check shop open status
       String pickupTimeToUse = _selectedPickupTime;
-      if (!isActualPrebook) {
+      if (!isActualPrebook && isOnline) {
         final shopDoc = await FirebaseFirestore.instance
             .collection('metadata')
             .doc('shop')
@@ -184,6 +208,42 @@ class _CartScreenState extends State<CartScreen> {
                 ? _formatDate(widget.scheduledDate!)
                 : null);
 
+      final orderData = {
+        'orderId': shortOrderId,
+        'userPhone': user?.phoneNumber ?? 'Unknown',
+        'userId': user?.uid,
+        'items': orderItems,
+        'totalAmount': _calculateTotal,
+        'paymentMethod': method,
+        'upiId': upiId,
+        'transactionId': txnId,
+        'status': orderStatus,
+        'isPreBooked': isActualPrebook,
+        'createdAt': DateTime.now().toIso8601String(),
+        'deliveryDate': deliveryDateStr,
+        'pickupTime': pickupTimeToUse,
+      };
+
+      // ─── IF OFFLINE, QUEUE THE ORDER ──────────────────────────────
+      if (!isOnline) {
+        await OfflineOrderQueue.queueOrder(orderData);
+        widget.cartMap.clear();
+
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Order queued! Will be submitted when network is available.'),
+            backgroundColor: Colors.orange.shade700,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+
+        Navigator.of(context).pop();
+        setState(() => _isProcessing = false);
+        return;
+      }
+
+      // ─── IF ONLINE, SUBMIT TO FIRESTORE ──────────────────────────
       late final DocumentReference docRef;
       await FirebaseFirestore.instance.runTransaction((transaction) async {
         Map<String, DocumentSnapshot> productSnapshots = {};
@@ -237,6 +297,43 @@ class _CartScreenState extends State<CartScreen> {
 
       if (!mounted) return;
       widget.cartMap.clear();
+
+      // ─── SEND WHATSAPP NOTIFICATION & SCHEDULE REMINDERS ──────────
+      final userPhone = user?.phoneNumber ?? 'Unknown';
+      try {
+        // Parse pickup time to DateTime
+        final now = DateTime.now();
+        final baseDate = isActualPrebook ? (_selectedDeliveryDate ?? now) : now;
+        final pickupDateTime = _parsePickupTime(pickupTimeToUse, baseDate);
+        
+        // Send order confirmation via WhatsApp
+        await WhatsAppNotificationService.sendOrderConfirmation(
+          phoneNumber: userPhone,
+          orderId: shortOrderId,
+          amount: _calculateTotal,
+          pickupTime: pickupDateTime,
+        );
+
+        // Schedule pickup reminders if notifications enabled
+        final userPrefs = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user?.uid)
+            .get();
+        
+        final isWhatsAppEnabled = userPrefs['preferences.whatsapp_notifications_enabled'] ?? false;
+
+        if (isWhatsAppEnabled) {
+          await PickupReminderService.schedulePickupReminders(
+            userId: user?.uid ?? 'unknown',
+            orderId: shortOrderId,
+            pickupTime: pickupDateTime,
+            phoneNumber: userPhone,
+          );
+        }
+      } catch (e) {
+        print('WhatsApp notification error: $e');
+        // Don't fail the order due to notification error
+      }
 
       if (isUpiPending) {
         // Navigate to waiting screen — order is placed, now waiting for admin confirmation
