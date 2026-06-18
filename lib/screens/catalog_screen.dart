@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -106,7 +106,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 ],
               ),
               label: Text(
-                '${strings.viewCart}  ₹${_cartTotal().toStringAsFixed(0)}',
+                '${strings.viewCart}  â‚¹${_cartTotal().toStringAsFixed(0)}',
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 0.3),
               ),
             )
@@ -283,7 +283,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     // Step 1: Try to load from local cache
     final cachedProducts = await LocalProductCache.loadProducts();
     if (cachedProducts.isNotEmpty) {
-      print('CATALOG: Loaded ${cachedProducts.length} products from cache');
+      debugPrint('CATALOG: Loaded ${cachedProducts.length} products from cache');
       
       // Step 2: In background, fetch from Firestore if online and cache is old
       _syncProductsInBackground();
@@ -305,12 +305,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
       if (products.isNotEmpty) {
         await LocalProductCache.saveProducts(products);
-        print('CATALOG: Loaded ${products.length} products from Firestore and cached');
+        debugPrint('CATALOG: Loaded ${products.length} products from Firestore and cached');
       }
 
       return products;
     } catch (e) {
-      print('CATALOG ERROR: Failed to fetch from Firestore: $e');
+      debugPrint('CATALOG ERROR: Failed to fetch from Firestore: $e');
       return [];
     }
   }
@@ -335,12 +335,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
       if (products.isNotEmpty) {
         await LocalProductCache.saveProducts(products);
-        print('CATALOG: Background sync complete - cached ${products.length} products');
+        debugPrint('CATALOG: Background sync complete - cached ${products.length} products');
         
         if (mounted) setState(() {});
       }
     } catch (e) {
-      print('CATALOG: Background sync failed: $e');
+      debugPrint('CATALOG: Background sync failed: $e');
     }
   }
 

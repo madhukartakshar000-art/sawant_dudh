@@ -25,9 +25,9 @@ class _CartScreenState extends State<CartScreen> {
   bool _isProcessing = false;
 
   // ─── Pre-Booking Toggle ───────────────────────────────────────────────────
-  bool _isPreBooking = false;
+  final bool _isPreBooking = false;
   DateTime? _selectedDeliveryDate;
-  String _selectedSlot = '6:00 AM';
+  final String _selectedSlot = '6:00 AM';
 
   // Same-day pickup times (existing behaviour)
   final List<String> _pickupTimes = [
@@ -115,7 +115,7 @@ class _CartScreenState extends State<CartScreen> {
       
       return DateTime(baseDate.year, baseDate.month, baseDate.day, hour, minute);
     } catch (e) {
-      print('Error parsing pickup time: $e');
+      debugPrint('Error parsing pickup time: $e');
       return baseDate.add(const Duration(hours: 2));
     }
   }
@@ -253,7 +253,7 @@ class _CartScreenState extends State<CartScreen> {
               .collection('products')
               .doc(productId);
           final pSnap = await transaction.get(pRef);
-          if (!pSnap.exists) throw Exception('Product not found: ');
+          if (!pSnap.exists) throw Exception('Product not found: $productId');
           productSnapshots[productId] = pSnap;
         }
 
@@ -266,7 +266,7 @@ class _CartScreenState extends State<CartScreen> {
           final requested = (item['quantity'] as num).toDouble();
 
           if (currentStock < requested) {
-            throw Exception('Out of stock: . Only  left.');
+            throw Exception('Out of stock: ${item['name']}. Only $currentStock left.');
           }
 
           transaction.update(pSnap.reference, {
@@ -331,9 +331,11 @@ class _CartScreenState extends State<CartScreen> {
           );
         }
       } catch (e) {
-        print('WhatsApp notification error: $e');
+        debugPrint('WhatsApp notification error: $e');
         // Don't fail the order due to notification error
       }
+
+      if (!mounted) return;
 
       if (isUpiPending) {
         // Navigate to waiting screen — order is placed, now waiting for admin confirmation

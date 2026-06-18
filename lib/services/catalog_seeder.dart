@@ -1,4 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import '../models/product.dart';
 import 'local_product_cache.dart';
 
@@ -10,11 +11,11 @@ Future<void> seedInitialProducts() async {
     // Check if products already exist to avoid redundant seeding
     final snapshot = await productsRef.limit(1).get();
     if (snapshot.docs.isNotEmpty) {
-      print("SYSTEM: Catalog already exists, skipping seed.");
+      debugPrint("SYSTEM: Catalog already exists, skipping seed.");
       return;
     }
   } catch (e) {
-    print("SYSTEM: Could not check existing products: $e. Skipping seed.");
+    debugPrint("SYSTEM: Could not check existing products: $e. Skipping seed.");
     return;
   }
 
@@ -94,5 +95,5 @@ Future<void> seedInitialProducts() async {
   // Cache products locally for offline access
   await LocalProductCache.saveProducts(initialCatalog);
   
-  print("SYSTEM: Initial catalog seeded successfully.");
+  debugPrint("SYSTEM: Initial catalog seeded successfully.");
 }

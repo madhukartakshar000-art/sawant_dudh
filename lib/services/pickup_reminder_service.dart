@@ -1,4 +1,5 @@
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+﻿import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'whatsapp_notification_service.dart';
@@ -68,7 +69,7 @@ class PickupReminderService {
             'created_at': FieldValue.serverTimestamp(),
           });
     } catch (e) {
-      print('Error scheduling reminders: $e');
+      debugPrint('Error scheduling reminders: $e');
     }
   }
 
@@ -85,7 +86,7 @@ class PickupReminderService {
       // Send in-app notification
       await _notificationsPlugin.zonedSchedule(
         notificationId,
-        '⏰ Pickup Reminder',
+        'â° Pickup Reminder',
         'Your order $orderId is ready for pickup!',
         tz.TZDateTime.from(scheduledTime, tz.local),
         const NotificationDetails(
@@ -118,7 +119,7 @@ class PickupReminderService {
         );
       }
     } catch (e) {
-      print('Error scheduling reminder at time: $e');
+      debugPrint('Error scheduling reminder at time: $e');
     }
   }
 
@@ -131,9 +132,9 @@ class PickupReminderService {
           .doc(orderId)
           .delete();
 
-      print('Pickup reminders cancelled for order: $orderId');
+      debugPrint('Pickup reminders cancelled for order: $orderId');
     } catch (e) {
-      print('Error cancelling reminders: $e');
+      debugPrint('Error cancelling reminders: $e');
     }
   }
 

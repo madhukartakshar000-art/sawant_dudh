@@ -251,7 +251,7 @@ class _VibodhCatalogManagerState extends State<VibodhCatalogManager> {
                       scale: 0.6,
                       child: Switch.adaptive(
                         value: product.isAvailable,
-                        activeColor: Colors.green,
+                        activeTrackColor: Colors.green,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         onChanged: (val) => _toggleAvailability(product.id, !val),
                       ),

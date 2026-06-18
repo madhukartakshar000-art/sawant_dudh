@@ -320,7 +320,7 @@ class _PreferencesSectionState extends State<_PreferencesSection> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF25D366).withOpacity(0.1),
+                color: const Color(0xFF25D366).withValues(alpha: 0.1),
                 border: Border.all(color: const Color(0xFF25D366), width: 1.5),
                 borderRadius: BorderRadius.circular(8),
               ),

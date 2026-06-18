@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:http/http.dart' as http;
 
@@ -21,7 +21,7 @@ class ConnectivityService extends ChangeNotifier {
 
   /// Start monitoring connectivity
   void startMonitoring() {
-    print('CONNECTIVITY: Starting network monitoring');
+    debugPrint('CONNECTIVITY: Starting network monitoring');
     _checkConnectivity();
     _checkTimer?.cancel();
     _checkTimer = Timer.periodic(_checkInterval, (_) => _checkConnectivity());
@@ -29,7 +29,7 @@ class ConnectivityService extends ChangeNotifier {
 
   /// Stop monitoring connectivity
   void stopMonitoring() {
-    print('CONNECTIVITY: Stopping network monitoring');
+    debugPrint('CONNECTIVITY: Stopping network monitoring');
     _checkTimer?.cancel();
   }
 
@@ -43,13 +43,13 @@ class ConnectivityService extends ChangeNotifier {
       final newStatus = result.statusCode == 200;
       if (newStatus != _isOnline) {
         _isOnline = newStatus;
-        print('CONNECTIVITY: Status changed to $_isOnline');
+        debugPrint('CONNECTIVITY: Status changed to $_isOnline');
         notifyListeners();
       }
     } catch (e) {
       if (_isOnline) {
         _isOnline = false;
-        print('CONNECTIVITY: Device is offline');
+        debugPrint('CONNECTIVITY: Device is offline');
         notifyListeners();
       }
     }

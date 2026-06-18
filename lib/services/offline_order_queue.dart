@@ -1,4 +1,5 @@
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class OfflineOrderQueue {
@@ -14,9 +15,9 @@ class OfflineOrderQueue {
       queue.add(jsonEncode(orderData));
       
       await prefs.setStringList(_queueKey, queue);
-      print('OFFLINE: Order queued. Total pending: ${queue.length}');
+      debugPrint('OFFLINE: Order queued. Total pending: ${queue.length}');
     } catch (e) {
-      print('OFFLINE ERROR: Failed to queue order: $e');
+      debugPrint('OFFLINE ERROR: Failed to queue order: $e');
     }
   }
 
@@ -30,7 +31,7 @@ class OfflineOrderQueue {
           .map((json) => jsonDecode(json) as Map<String, dynamic>)
           .toList();
     } catch (e) {
-      print('OFFLINE ERROR: Failed to get queued orders: $e');
+      debugPrint('OFFLINE ERROR: Failed to get queued orders: $e');
       return [];
     }
   }
@@ -47,9 +48,9 @@ class OfflineOrderQueue {
       });
       
       await prefs.setStringList(_queueKey, queue);
-      print('OFFLINE: Removed order from queue. Remaining: ${queue.length}');
+      debugPrint('OFFLINE: Removed order from queue. Remaining: ${queue.length}');
     } catch (e) {
-      print('OFFLINE ERROR: Failed to remove order: $e');
+      debugPrint('OFFLINE ERROR: Failed to remove order: $e');
     }
   }
 
@@ -58,9 +59,9 @@ class OfflineOrderQueue {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_queueKey);
-      print('OFFLINE: Queue cleared');
+      debugPrint('OFFLINE: Queue cleared');
     } catch (e) {
-      print('OFFLINE ERROR: Failed to clear queue: $e');
+      debugPrint('OFFLINE ERROR: Failed to clear queue: $e');
     }
   }
 

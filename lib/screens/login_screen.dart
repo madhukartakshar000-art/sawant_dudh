@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:smart_auth/smart_auth.dart';
 
 import 'gatekeeper.dart';
 import '../l10n/app_strings.dart';
@@ -48,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
         },
         onVerificationCompleted: (PhoneAuthCredential credential) async {
           try {
-            final userCredential = await _authService.signInWithCredential(credential);
+            await _authService.signInWithCredential(credential);
             if (!mounted) return;
             _showSuccessSnackBar();
             _navigateToGatekeeper();
@@ -133,6 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _authService.stopListeningForSms();
     _phoneController.dispose();
     _otpController.dispose();
     super.dispose();

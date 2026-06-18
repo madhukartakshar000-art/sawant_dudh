@@ -470,7 +470,7 @@ class BannerMapSection extends StatelessWidget {
                                         if (isAdmin)
                                           Switch.adaptive(
                                             value: isOpen,
-                                            activeColor: const Color(0xFF00C853),
+                                            activeTrackColor: const Color(0xFF00C853),
                                             onChanged: (val) {
                                               firestore.collection('metadata').doc('shop').set({'is_open': val}, SetOptions(merge: true));
                                             },

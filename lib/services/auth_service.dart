@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_auth/smart_auth.dart';
 
@@ -22,13 +23,12 @@ class AuthService {
   /// Request the user's phone number from their active SIM card
   Future<String?> requestPhoneNumberFromSim() async {
     try {
-      final res = await _smartAuth.requestPhoneNumberHint();
-      if (res.hasData) {
-        // Return the raw string from the SIM
-        return res.requireData;
+      final result = await _smartAuth.requestPhoneNumberHint();
+      if (result.hasData) {
+        return result.data;
       }
     } catch (e) {
-      print('Error requesting phone number: $e');
+      debugPrint('Error requesting phone number: $e');
     }
     return null;
   }
@@ -97,18 +97,17 @@ class AuthService {
   /// Listen for incoming SMS and auto-read OTP
   Future<String?> listenForOtpFromSms() async {
     try {
-      final res = await _smartAuth.getSmsWithUserConsentApi();
-      if (res.hasData) {
-        final code = res.requireData.code;
-        return code;
+      final result = await _smartAuth.getSmsWithUserConsentApi();
+      if (result.hasData) {
+        return result.data?.code;
       }
     } catch (e) {
-      print('Error listening for SMS: $e');
+      debugPrint('Error listening for SMS: $e');
     }
     return null;
   }
-  
-  /// CRITICAL: Must be called when the login widget is disposed 
+
+  /// CRITICAL: Must be called when the login widget is disposed
   /// or if the user cancels the OTP process
   void stopListeningForSms() {
     _smartAuth.removeUserConsentApiListener();

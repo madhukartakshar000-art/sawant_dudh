@@ -1,4 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../utils/app_secrets.dart';
@@ -13,10 +14,10 @@ class WhatsAppNotificationService {
     required double amount,
     required DateTime pickupTime,
   }) async {
-    final message = '''🎉 Order Confirmed!
+    final message = '''ðŸŽ‰ Order Confirmed!
 
 Order ID: $orderId
-Amount: ₹${amount.toStringAsFixed(2)}
+Amount: â‚¹${amount.toStringAsFixed(2)}
 Pickup Time: ${_formatTime(pickupTime)}
 
 Your order is being prepared. You'll get a reminder when it's ready!
@@ -31,12 +32,12 @@ Shudh Dairy''';
     required String phoneNumber,
     required String orderId,
   }) async {
-    final message = '''📦 Your Order is Ready!
+    final message = '''ðŸ“¦ Your Order is Ready!
 
 Order ID: $orderId
 Your package has been packed and is ready for pickup.
 
-⏰ Pickup window is ready. Come collect your order!
+â° Pickup window is ready. Come collect your order!
 
 Shudh Dairy''';
 
@@ -49,7 +50,7 @@ Shudh Dairy''';
     required String orderId,
     required int minutesOverdue,
   }) async {
-    final message = '''⏰ Pickup Reminder
+    final message = '''â° Pickup Reminder
 
 Order ID: $orderId
 Your pickup window started ${minutesOverdue > 0 ? '$minutesOverdue minutes ago' : 'now'}!
@@ -102,7 +103,7 @@ Shudh Dairy''';
       await _logNotification(phoneNumber, 'sent', messageBody);
     } catch (e) {
       await _logNotification(phoneNumber, 'failed', 'Error: $e');
-      print('WhatsApp Notification Error: $e');
+      debugPrint('WhatsApp Notification Error: $e');
     }
   }
 
@@ -120,7 +121,7 @@ Shudh Dairy''';
         'timestamp': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      print('Error logging notification: $e');
+      debugPrint('Error logging notification: $e');
     }
   }
 
@@ -139,7 +140,7 @@ Shudh Dairy''';
       }
       return false;
     } catch (e) {
-      print('Error checking notification preference: $e');
+      debugPrint('Error checking notification preference: $e');
       return false;
     }
   }

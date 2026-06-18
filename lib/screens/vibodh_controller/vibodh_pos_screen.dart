@@ -29,7 +29,7 @@ class _VibodhPosScreenState extends State<VibodhPosScreen> {
 
   Future<void> _showCheckoutSheet(List<Product> availableProducts) async {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final totalAmount = availableProducts.where((p) => _cart.containsKey(p.id)).fold(0.0, (sum, p) => sum + ((p.variants.isNotEmpty ? p.variants.first.price : 0.0) * _cart[p.id]!));
+    final totalAmount = availableProducts.where((p) => _cart.containsKey(p.id)).fold(0.0, (acc, p) => acc +((p.variants.isNotEmpty ? p.variants.first.price : 0.0) * _cart[p.id]!));
     
     String selectedUserId = 'WALK_IN_CUSTOMER';
     
@@ -71,8 +71,7 @@ class _VibodhPosScreenState extends State<VibodhPosScreen> {
                                 value: 'WALK_IN_CUSTOMER',
                                 groupValue: selectedUserId,
                                 onChanged: (val) => setSheetState(() => selectedUserId = val!),
-                                activeColor: Colors.blue,
-                              );
+                                              );
                             }
                             final user = users[index - 1];
                             final data = user.data() as Map<String, dynamic>;
@@ -84,8 +83,7 @@ class _VibodhPosScreenState extends State<VibodhPosScreen> {
                               value: user.id,
                               groupValue: selectedUserId,
                               onChanged: (val) => setSheetState(() => selectedUserId = val!),
-                              activeColor: Colors.blue,
-                            );
+                                          );
                           },
                         );
                       }
@@ -327,7 +325,7 @@ class _VibodhPosScreenState extends State<VibodhPosScreen> {
                           children: [
                             Text('TOTAL AMOUNT', style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.0, color: Colors.grey)),
                             Text(
-                              '₹${allProducts.where((p) => _cart.containsKey(p.id)).fold(0.0, (sum, p) => sum + ((p.variants.isNotEmpty ? p.variants.first.price : 0.0) * _cart[p.id]!)).toStringAsFixed(0)}',
+                              '₹${allProducts.where((p) => _cart.containsKey(p.id)).fold(0.0, (acc, p) => acc +((p.variants.isNotEmpty ? p.variants.first.price : 0.0) * _cart[p.id]!)).toStringAsFixed(0)}',
                               style: GoogleFonts.inter(fontSize: 24, fontWeight: FontWeight.w900, color: isDark ? Colors.white : Colors.black),
                             ),
                           ],

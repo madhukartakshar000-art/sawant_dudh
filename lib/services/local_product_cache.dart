@@ -1,4 +1,5 @@
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/product.dart';
 
@@ -14,9 +15,9 @@ class LocalProductCache {
       final jsonList = products.map((p) => jsonEncode(p.toMap())).toList();
       await prefs.setStringList(_cacheKey, jsonList);
       await prefs.setInt(_timestampKey, DateTime.now().millisecondsSinceEpoch);
-      print('CACHE: Saved ${products.length} products locally');
+      debugPrint('CACHE: Saved ${products.length} products locally');
     } catch (e) {
-      print('CACHE ERROR: Failed to save products: $e');
+      debugPrint('CACHE ERROR: Failed to save products: $e');
     }
   }
 
@@ -27,7 +28,7 @@ class LocalProductCache {
       final jsonList = prefs.getStringList(_cacheKey);
       
       if (jsonList == null || jsonList.isEmpty) {
-        print('CACHE: No cached products found');
+        debugPrint('CACHE: No cached products found');
         return [];
       }
 
@@ -37,17 +38,17 @@ class LocalProductCache {
               final data = jsonDecode(json) as Map<String, dynamic>;
               return Product.fromMap(data['id'], data);
             } catch (e) {
-              print('CACHE: Error parsing product: $e');
+              debugPrint('CACHE: Error parsing product: $e');
               return null;
             }
           })
           .whereType<Product>()
           .toList();
 
-      print('CACHE: Loaded ${products.length} products from local cache');
+      debugPrint('CACHE: Loaded ${products.length} products from local cache');
       return products;
     } catch (e) {
-      print('CACHE ERROR: Failed to load products: $e');
+      debugPrint('CACHE ERROR: Failed to load products: $e');
       return [];
     }
   }
@@ -63,10 +64,10 @@ class LocalProductCache {
       final cacheTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
       final isValid = DateTime.now().difference(cacheTime) < _cacheDuration;
       
-      print('CACHE: Cache valid: $isValid');
+      debugPrint('CACHE: Cache valid: $isValid');
       return isValid;
     } catch (e) {
-      print('CACHE ERROR: Failed to check cache validity: $e');
+      debugPrint('CACHE ERROR: Failed to check cache validity: $e');
       return false;
     }
   }
@@ -77,9 +78,9 @@ class LocalProductCache {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_cacheKey);
       await prefs.remove(_timestampKey);
-      print('CACHE: Cleared product cache');
+      debugPrint('CACHE: Cleared product cache');
     } catch (e) {
-      print('CACHE ERROR: Failed to clear cache: $e');
+      debugPrint('CACHE ERROR: Failed to clear cache: $e');
     }
   }
 

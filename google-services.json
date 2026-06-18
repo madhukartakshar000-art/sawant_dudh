@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "743558420214",
+    "project_id": "sawant-1c852",
+    "storage_bucket": "sawant-1c852.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:743558420214:android:50a6dba660a4e2acfb3ed7",
+        "android_client_info": {
+          "package_name": "com.vibodh.shudh"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEisKddOwGM1AYvW7r9IGATgZdkfsehJw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

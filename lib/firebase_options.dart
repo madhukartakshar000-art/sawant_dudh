@@ -40,48 +40,102 @@ class DefaultFirebaseOptions {
     }
   }
 
+  // ============================================================
+  // OLD Firebase Project (shudh-2c5c1) — COMMENTED OUT
+  // ============================================================
+
+  // static const FirebaseOptions web = FirebaseOptions(
+  //   apiKey: 'AIzaSyBIihWSiV_8dIX0CVOZgqh0pKy7CGEFq1g',
+  //   appId: '1:897853984744:web:848f27cec608b5661ede5d',
+  //   messagingSenderId: '897853984744',
+  //   projectId: 'shudh-2c5c1',
+  //   authDomain: 'shudh-2c5c1.firebaseapp.com',
+  //   storageBucket: 'shudh-2c5c1.firebasestorage.app',
+  // );
+
+  // static const FirebaseOptions android = FirebaseOptions(
+  //   apiKey: 'AIzaSyDyVqV9C7LKAamgqvZY5PU3XP5EYacHgQE',
+  //   appId: '1:897853984744:android:959c16f80e7d3eab1ede5d',
+  //   messagingSenderId: '897853984744',
+  //   projectId: 'shudh-2c5c1',
+  //   storageBucket: 'shudh-2c5c1.firebasestorage.app',
+  // );
+
+  // static const FirebaseOptions ios = FirebaseOptions(
+  //   apiKey: 'AIzaSyD74AP0qHA_ILSspDUfTa7gJinFzY3fgHE',
+  //   appId: '1:897853984744:ios:60634613c8a4ad241ede5d',
+  //   messagingSenderId: '897853984744',
+  //   projectId: 'shudh-2c5c1',
+  //   storageBucket: 'shudh-2c5c1.firebasestorage.app',
+  //   iosBundleId: 'com.example.sawantDairy',
+  // );
+
+  // static const FirebaseOptions macos = FirebaseOptions(
+  //   apiKey: 'AIzaSyD74AP0qHA_ILSspDUfTa7gJinFzY3fgHE',
+  //   appId: '1:897853984744:ios:60634613c8a4ad241ede5d',
+  //   messagingSenderId: '897853984744',
+  //   projectId: 'shudh-2c5c1',
+  //   storageBucket: 'shudh-2c5c1.firebasestorage.app',
+  //   iosBundleId: 'com.example.sawantDairy',
+  // );
+
+  // static const FirebaseOptions windows = FirebaseOptions(
+  //   apiKey: 'AIzaSyBIihWSiV_8dIX0CVOZgqh0pKy7CGEFq1g',
+  //   appId: '1:897853984744:web:c9b04db5b3b0f5141ede5d',
+  //   messagingSenderId: '897853984744',
+  //   projectId: 'shudh-2c5c1',
+  //   authDomain: 'shudh-2c5c1.firebaseapp.com',
+  //   storageBucket: 'shudh-2c5c1.firebasestorage.app',
+  // );
+
+  // ============================================================
+  // TODO: NEW Firebase Project (sawant-1c852)
+  // Android is fully configured. For other platforms, register
+  // the app in Firebase Console and fill in apiKey + appId.
+  // ============================================================
+
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBIihWSiV_8dIX0CVOZgqh0pKy7CGEFq1g',
-    appId: '1:897853984744:web:848f27cec608b5661ede5d',
-    messagingSenderId: '897853984744',
-    projectId: 'shudh-2c5c1',
-    authDomain: 'shudh-2c5c1.firebaseapp.com',
-    storageBucket: 'shudh-2c5c1.firebasestorage.app',
+    apiKey: 'TODO_YOUR_WEB_API_KEY',       // Register a Web app in Firebase Console
+    appId: 'TODO_YOUR_WEB_APP_ID',         // Register a Web app in Firebase Console
+    messagingSenderId: '743558420214',
+    projectId: 'sawant-1c852',
+    authDomain: 'sawant-1c852.firebaseapp.com',
+    storageBucket: 'sawant-1c852.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDyVqV9C7LKAamgqvZY5PU3XP5EYacHgQE',
-    appId: '1:897853984744:android:959c16f80e7d3eab1ede5d',
-    messagingSenderId: '897853984744',
-    projectId: 'shudh-2c5c1',
-    storageBucket: 'shudh-2c5c1.firebasestorage.app',
+    apiKey: 'AIzaSyAEisKddOwGM1AYvW7r9IGATgZdkfsehJw',
+    appId: '1:743558420214:android:50a6dba660a4e2acfb3ed7',
+    messagingSenderId: '743558420214',
+    projectId: 'sawant-1c852',
+    storageBucket: 'sawant-1c852.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyD74AP0qHA_ILSspDUfTa7gJinFzY3fgHE',
-    appId: '1:897853984744:ios:60634613c8a4ad241ede5d',
-    messagingSenderId: '897853984744',
-    projectId: 'shudh-2c5c1',
-    storageBucket: 'shudh-2c5c1.firebasestorage.app',
+    apiKey: 'TODO_YOUR_IOS_API_KEY',       // Register an iOS app in Firebase Console
+    appId: 'TODO_YOUR_IOS_APP_ID',         // Register an iOS app in Firebase Console
+    messagingSenderId: '743558420214',
+    projectId: 'sawant-1c852',
+    storageBucket: 'sawant-1c852.firebasestorage.app',
     iosBundleId: 'com.example.sawantDairy',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyD74AP0qHA_ILSspDUfTa7gJinFzY3fgHE',
-    appId: '1:897853984744:ios:60634613c8a4ad241ede5d',
-    messagingSenderId: '897853984744',
-    projectId: 'shudh-2c5c1',
-    storageBucket: 'shudh-2c5c1.firebasestorage.app',
+    apiKey: 'TODO_YOUR_IOS_API_KEY',       // Register a macOS app in Firebase Console
+    appId: 'TODO_YOUR_MACOS_APP_ID',       // Register a macOS app in Firebase Console
+    messagingSenderId: '743558420214',
+    projectId: 'sawant-1c852',
+    storageBucket: 'sawant-1c852.firebasestorage.app',
     iosBundleId: 'com.example.sawantDairy',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBIihWSiV_8dIX0CVOZgqh0pKy7CGEFq1g',
-    appId: '1:897853984744:web:c9b04db5b3b0f5141ede5d',
-    messagingSenderId: '897853984744',
-    projectId: 'shudh-2c5c1',
-    authDomain: 'shudh-2c5c1.firebaseapp.com',
-    storageBucket: 'shudh-2c5c1.firebasestorage.app',
+    apiKey: 'TODO_YOUR_WEB_API_KEY',       // Register a Web app in Firebase Console
+    appId: 'TODO_YOUR_WINDOWS_APP_ID',     // Register a Web app in Firebase Console
+    messagingSenderId: '743558420214',
+    projectId: 'sawant-1c852',
+    authDomain: 'sawant-1c852.firebaseapp.com',
+    storageBucket: 'sawant-1c852.firebasestorage.app',
   );
 
 }
