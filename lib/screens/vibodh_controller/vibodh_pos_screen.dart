@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../models/product.dart';
 import '../../utils/haptic_helper.dart';
@@ -102,7 +103,7 @@ class _VibodhPosScreenState extends State<VibodhPosScreen> {
                                 Navigator.pop(context);
                                 await _processOrder(availableProducts, selectedUserId, true);
                               },
-                              icon: const Icon(Icons.account_balance_wallet, size: 18),
+                              icon: const Icon(Iconsax.wallet_money, size: 18),
                               label: Text("LEDGER", style: GoogleFonts.inter(fontWeight: FontWeight.w900)),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.purple,
@@ -119,7 +120,7 @@ class _VibodhPosScreenState extends State<VibodhPosScreen> {
                               Navigator.pop(context);
                               await _processOrder(availableProducts, selectedUserId, false);
                             },
-                            icon: const Icon(Icons.payments_rounded, size: 18),
+                            icon: const Icon(Iconsax.money, size: 18),
                             label: Text("PAY CASH", style: GoogleFonts.inter(fontWeight: FontWeight.w900)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
@@ -333,7 +334,7 @@ class _VibodhPosScreenState extends State<VibodhPosScreen> {
                       ),
                       ElevatedButton.icon(
                         onPressed: _isProcessing ? null : () => _showCheckoutSheet(allProducts),
-                        icon: _isProcessing ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Icon(Icons.point_of_sale_rounded),
+                        icon: _isProcessing ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Icon(Iconsax.receipt_2),
                         label: Text('CHECKOUT', style: GoogleFonts.inter(fontWeight: FontWeight.w900)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.green,
@@ -512,7 +513,7 @@ class _PosProductTileState extends State<_PosProductTile> {
                         width: 48,
                         height: 48,
                         color: widget.isDark ? Colors.white12 : Colors.grey.shade200,
-                        child: const Icon(Icons.image_not_supported, color: Colors.grey, size: 20),
+                        child: const Icon(Iconsax.gallery_slash, color: Colors.grey, size: 20),
                       ),
                     ),
                   )
@@ -524,7 +525,7 @@ class _PosProductTileState extends State<_PosProductTile> {
                       color: widget.isDark ? Colors.white12 : Colors.grey.shade200,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.image_not_supported, color: Colors.grey, size: 20),
+                    child: const Icon(Iconsax.gallery_slash, color: Colors.grey, size: 20),
                   ),
                 const SizedBox(width: 12),
                 
@@ -568,14 +569,14 @@ class _PosProductTileState extends State<_PosProductTile> {
                           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           isDense: true,
                           prefixIcon: IconButton(
-                            icon: const Icon(Icons.remove, size: 16, color: Colors.blue),
+                            icon: const Icon(Iconsax.minus, size: 16, color: Colors.blue),
                             onPressed: () => _stepQty(-_stepSize),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             tooltip: 'Decrease by $_stepSize',
                           ),
                           suffixIcon: IconButton(
-                            icon: const Icon(Icons.add, size: 16, color: Colors.blue),
+                            icon: const Icon(Iconsax.add, size: 16, color: Colors.blue),
                             onPressed: () => _stepQty(_stepSize),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
@@ -592,7 +593,7 @@ class _PosProductTileState extends State<_PosProductTile> {
                 Padding(
                   padding: const EdgeInsets.only(top: 20),
                   child: Icon(
-                    Icons.sync_alt_rounded,
+                    Iconsax.refresh,
                     color: Colors.blue.withValues(alpha: 0.5),
                     size: 18,
                   ),

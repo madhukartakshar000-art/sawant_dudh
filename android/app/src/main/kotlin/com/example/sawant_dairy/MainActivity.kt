@@ -66,9 +66,12 @@ class MainActivity : FlutterActivity() {
                 val note = if (transactionNote.isNullOrBlank()) encodedRef else "$transactionNote $encodedRef"
                 val encodedNote = Uri.encode(note)
                 
-                // Removing 'tr' parameter. Passing 'tr' for personal P2P UPI IDs causes 
-                // "limit exceeded" or security errors on many banking apps.
-                val uriString = "upi://pay?pa=$encodedUpiId&pn=$encodedName&tn=$encodedNote&am=$amount&cu=INR"
+                // 'tr' (transaction reference) is REQUIRED for merchant (P2M) VPAs such as
+                // PhonePe 'Q...@ybl' or Paytm merchant IDs. Without it, UPI apps reject the
+                // payment with "unable to make this payment at the moment". (It was previously
+                // dropped because it tripped limits on PERSONAL P2P IDs — but we now collect
+                // into a merchant VPA, where it is mandatory.)
+                val uriString = "upi://pay?pa=$encodedUpiId&pn=$encodedName&tn=$encodedNote&am=$amount&cu=INR&tr=$encodedRef"
                 
                 android.util.Log.d("UPI_TRANSACTION", "URI: $uriString")
                 

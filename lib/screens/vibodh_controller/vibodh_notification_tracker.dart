@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 
 class AdminNotificationTracker extends StatefulWidget {
@@ -25,7 +26,7 @@ class _AdminNotificationTrackerState extends State<AdminNotificationTracker> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
     final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1B2418);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -41,7 +42,7 @@ class _AdminNotificationTrackerState extends State<AdminNotificationTracker> {
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.menu),
+          icon: const Icon(Iconsax.menu_1),
           onPressed: widget.onOpenDrawer,
         ),
       ),
@@ -94,7 +95,7 @@ class _AdminNotificationTrackerState extends State<AdminNotificationTracker> {
                     ),
                     if (_dateRange != null)
                       IconButton(
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(Iconsax.close_circle),
                         onPressed: () => setState(() => _dateRange = null),
                       ),
                   ],
@@ -126,7 +127,7 @@ class _AdminNotificationTrackerState extends State<AdminNotificationTracker> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.notifications_none,
+                          Iconsax.notification,
                           size: 64,
                           color: Colors.grey[400],
                         ),
@@ -224,7 +225,7 @@ class _NotificationCardState extends State<_NotificationCard> {
             Row(
               children: [
                 Icon(
-                  isSent ? Icons.check_circle : Icons.cancel,
+                  isSent ? Iconsax.tick_circle5 : Iconsax.close_circle5,
                   color: statusColor,
                   size: 24,
                 ),

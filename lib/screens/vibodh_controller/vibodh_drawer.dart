@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:iconsax/iconsax.dart';
 import '../../screens/login_screen.dart';
 import 'vibodh_notification_tracker.dart';
 
@@ -27,22 +28,27 @@ class VibodhDrawer extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16),
               children: [
                 _buildDrawerItem(
-                  icon: Icons.account_balance_wallet_rounded,
+                  icon: Iconsax.wallet_money,
                   title: 'Financial Ledger',
                   index: 0,
                 ),
                 _buildDrawerItem(
-                  icon: Icons.history_rounded,
+                  icon: Iconsax.clock,
                   title: 'Daily History',
                   index: 1,
                 ),
                 _buildDrawerItem(
-                  icon: Icons.analytics_rounded,
+                  icon: Iconsax.chart_2,
                   title: 'Business Analytics',
                   index: 2,
                 ),
                 _buildDrawerItem(
-                  icon: Icons.settings_rounded,
+                  icon: Iconsax.people,
+                  title: 'Customers',
+                  index: 4,
+                ),
+                _buildDrawerItem(
+                  icon: Iconsax.setting_2,
                   title: 'Shop Settings',
                   index: 3,
                 ),
@@ -76,9 +82,9 @@ class VibodhDrawer extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
-              Icons.admin_panel_settings_rounded,
+              Iconsax.security,
               color: Color(0xFF3B82F6),
-              size: 32,
+              size: 30,
             ),
           ),
           const SizedBox(height: 16),
@@ -169,7 +175,7 @@ class VibodhDrawer extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.notifications_rounded, color: Color(0xFF8B5CF6), size: 22),
+              const Icon(Iconsax.notification, color: Color(0xFF8B5CF6), size: 22),
               const SizedBox(width: 16),
               Text(
                 'Notification Tracker',
@@ -195,7 +201,7 @@ class VibodhDrawer extends StatelessWidget {
           if (!context.mounted) return;
           Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => const LoginScreen()), (route) => false);
         },
-        icon: const Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 18),
+        icon: const Icon(Iconsax.logout, color: Color(0xFFEF4444), size: 18),
         label: Text(
           'Log Out',
           style: GoogleFonts.inter(

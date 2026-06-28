@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
@@ -206,7 +207,7 @@ class _ShopSettingsScreenState extends State<ShopSettingsScreen> {
                     _buildTextField(
                       controller: _upiVpaController,
                       label: 'UPI VPA ID (e.g., sawantdairy@sbi)',
-                      icon: Icons.account_balance_wallet,
+                      icon: Iconsax.wallet_money,
                     ),
                   ],
                 ),
@@ -216,7 +217,7 @@ class _ShopSettingsScreenState extends State<ShopSettingsScreen> {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.wb_sunny, color: Colors.blueAccent, size: 24.w),
+                      leading: Icon(Iconsax.sun_1, color: Colors.blueAccent, size: 24.w),
                       title: Text('Opening Time', style: TextStyle(color: Colors.white, fontSize: 16.sp)),
                       trailing: Text(
                         _openTime,
@@ -227,7 +228,7 @@ class _ShopSettingsScreenState extends State<ShopSettingsScreen> {
                     Divider(color: Colors.white24, height: 1.h),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.nights_stay, color: Colors.indigoAccent, size: 24.w),
+                      leading: Icon(Iconsax.moon, color: Colors.indigoAccent, size: 24.w),
                       title: Text('Closing Time', style: TextStyle(color: Colors.white, fontSize: 16.sp)),
                       trailing: Text(
                         _closeTime,
@@ -244,26 +245,26 @@ class _ShopSettingsScreenState extends State<ShopSettingsScreen> {
                     _buildTextField(
                       controller: _shopNameController,
                       label: 'Shop Name',
-                      icon: Icons.store,
+                      icon: Iconsax.shop,
                     ),
                     SizedBox(height: 12.h),
                     _buildTextField(
                       controller: _addressController,
                       label: 'Physical Address',
-                      icon: Icons.location_on,
+                      icon: Iconsax.location,
                     ),
                     SizedBox(height: 12.h),
                     _buildTextField(
                       controller: _phoneController,
                       label: 'Contact Number',
-                      icon: Icons.phone,
+                      icon: Iconsax.call,
                       keyboardType: TextInputType.phone,
                     ),
                     SizedBox(height: 12.h),
                     _buildTextField(
                       controller: _complianceIdController,
                       label: 'GST / Udyam Number',
-                      icon: Icons.verified_user,
+                      icon: Iconsax.shield_tick,
                     ),
                   ],
                 ),
@@ -311,7 +312,7 @@ class _ShopSettingsScreenState extends State<ShopSettingsScreen> {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : const Icon(Icons.save, color: Colors.white),
+            : const Icon(Iconsax.save_2, color: Colors.white),
         label: Text(
           _isSaving ? 'Saving...' : 'Save Configuration',
           style: TextStyle(color: Colors.white, fontSize: 16.sp),

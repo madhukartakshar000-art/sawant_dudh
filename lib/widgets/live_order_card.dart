@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
@@ -231,7 +232,7 @@ class _LiveOrderCardState extends State<LiveOrderCard> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.lock_clock, size: 12.w, color: Theme.of(context).colorScheme.primary),
+                            Icon(Iconsax.clock, size: 12.w, color: Theme.of(context).colorScheme.primary),
                             SizedBox(width: 4.w),
                             Text(
                               pickupPin,

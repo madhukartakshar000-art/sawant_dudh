@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart'; 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../widgets/custom_drawer.dart';
 import '../widgets/live_order_card.dart';
@@ -8,11 +9,40 @@ import '../widgets/repeat_order_card.dart';
 import '../widgets/prebooked_order_card.dart';
 
 import '../widgets/banner_map_section.dart';
+import '../theme/app_theme.dart';
 import '../l10n/app_strings.dart';
+import 'profile_screen.dart';
 
 
-class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+class DashboardScreen extends StatefulWidget {
+  /// Lets the home page jump to a sibling tab (1 = Catalog, 2 = Schedule).
+  final ValueChanged<int>? onNavigateToTab;
+
+  const DashboardScreen({super.key, this.onNavigateToTab});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  Future<DocumentSnapshot>? _userFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) {
+      _userFuture =
+          FirebaseFirestore.instance.collection('users').doc(uid).get();
+    }
+  }
+
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,20 +50,11 @@ class DashboardScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = Theme.of(context).scaffoldBackgroundColor;
     final cardColor = Theme.of(context).colorScheme.surface;
-    final textColor = isDark ? Colors.white : const Color(0xFF1B2418);
-    final subTextColor = isDark
-        ? const Color(0xFFA8B5A2)
-        : const Color(0xFF4A6741).withValues(alpha: 0.7);
-    final borderColor = isDark
-        ? const Color(0xFF6B8E23).withValues(alpha: 0.3)
-        : const Color(0xFFE5E7EB);
-    final shadow = [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
-        blurRadius: 10,
-        offset: const Offset(0, 4),
-      ),
-    ];
+    final textColor = isDark ? AppPalette.darkInk : AppPalette.ink;
+    final subTextColor = isDark ? AppPalette.darkInkMuted : AppPalette.inkMuted;
+    final borderColor = isDark ? AppPalette.darkBorder : AppPalette.border;
+    // Flat aesthetic — cards rely on hairline borders, not elevation.
+    const shadow = <BoxShadow>[];
 
     final strings = AppStrings.of(context);
 
@@ -50,7 +71,7 @@ class DashboardScreen extends StatelessWidget {
               child: Stack(
                 children: [
                   BannerMapSection(subTextColor: subTextColor, isAdmin: false),
-                  
+
                   // FLOATING MENU BUTTON
                   Positioned(
                     top: 12,
@@ -59,18 +80,13 @@ class DashboardScreen extends StatelessWidget {
                       builder: (BuildContext context) {
                         return Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: Colors.white.withValues(alpha: 0.85),
                             shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            border: Border.all(color: AppPalette.border),
                           ),
                           child: IconButton(
-                            icon: const Icon(Icons.menu_rounded, color: Color(0xFF1B2418), size: 24),
+                            icon: const Icon(Iconsax.menu_1,
+                                color: AppPalette.ink, size: 22),
                             onPressed: () => Scaffold.of(context).openDrawer(),
                           ),
                         );
@@ -83,7 +99,8 @@ class DashboardScreen extends StatelessWidget {
 
             // ── CONTENT AREA ───────────────────────────────────────────────
             Expanded(
-              child: _buildCustomerContent(context, cardColor, borderColor, shadow, textColor, subTextColor, strings),
+              child: _buildCustomerContent(context, cardColor, borderColor,
+                  shadow, textColor, subTextColor, isDark, strings),
             ),
           ],
         ),
@@ -91,14 +108,32 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerContent(BuildContext context, Color cardColor, Color borderColor, List<BoxShadow> shadow, Color textColor, Color subTextColor, AppStrings strings) {
+  Widget _buildCustomerContent(
+      BuildContext context,
+      Color cardColor,
+      Color borderColor,
+      List<BoxShadow> shadow,
+      Color textColor,
+      Color subTextColor,
+      bool isDark,
+      AppStrings strings) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+
+          // ── GREETING + PROFILE ──────────────────────────────────────────
+          _buildGreeting(context, textColor, subTextColor, isDark),
+          const SizedBox(height: 18),
+
+          // ── QUICK ACTIONS ───────────────────────────────────────────────
+          _buildQuickActions(context, cardColor, borderColor, textColor,
+              subTextColor, isDark),
+          const SizedBox(height: 28),
+
           RepeatOrderCard(
             cardColor: cardColor,
             borderColor: borderColor,
@@ -106,7 +141,7 @@ class DashboardScreen extends StatelessWidget {
             textColor: textColor,
             subTextColor: subTextColor,
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
 
           // ── UPCOMING PRE-BOOKINGS ───────────────────────────────────────
           _UpcomingPreBookingsSection(
@@ -126,7 +161,7 @@ class DashboardScreen extends StatelessWidget {
             textColor: textColor,
             subTextColor: subTextColor,
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
 
           // THE TRUST PROTOCOL: LEDGER SETTLEMENT
           StreamBuilder<DocumentSnapshot>(
@@ -135,44 +170,67 @@ class DashboardScreen extends StatelessWidget {
                 .doc(FirebaseAuth.instance.currentUser?.uid)
                 .snapshots(),
             builder: (context, snapshot) {
-              if (snapshot.hasError || !snapshot.hasData || !snapshot.data!.exists) {
+              if (snapshot.hasError ||
+                  !snapshot.hasData ||
+                  !snapshot.data!.exists) {
                 return const SizedBox.shrink();
               }
 
               final data = snapshot.data!.data() as Map<String, dynamic>;
-              final currentBill = double.tryParse((data['current_bill_total'] ?? 0.0).toString()) ?? 0.0;
-              final creditLimit = double.tryParse((data['credit_limit'] ?? 0.0).toString()) ?? 0.0;
+              final currentBill = double.tryParse(
+                      (data['current_bill_total'] ?? 0.0).toString()) ??
+                  0.0;
+              final creditLimit =
+                  double.tryParse((data['credit_limit'] ?? 0.0).toString()) ??
+                      0.0;
 
               if (creditLimit <= 0) return const SizedBox.shrink();
 
+              final accent = Theme.of(context).colorScheme.primary;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildSectionHeader("LEDGER SETTLEMENT", subTextColor),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(24.0),
+                    padding: const EdgeInsets.all(20.0),
                     decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3), width: 1.5),
-                      boxShadow: shadow,
+                      color: isDark
+                          ? accent.withValues(alpha: 0.10)
+                          : AppPalette.primarySoft,
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      border: Border.all(
+                          color: accent.withValues(alpha: 0.35), width: 1),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("₹$currentBill", style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: textColor)),
-                            const SizedBox(height: 4),
-                            Text("UNSETTLED DUES", style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.primary, letterSpacing: 1.2, fontWeight: FontWeight.w900)),
+                            Text("UNSETTLED DUES",
+                                style: TextStyle(
+                                    fontSize: 10,
+                                    color: accent,
+                                    letterSpacing: 1.2,
+                                    fontWeight: FontWeight.w900)),
+                            const SizedBox(height: 6),
+                            Text("₹${currentBill.toStringAsFixed(0)}",
+                                style: TextStyle(
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1.0,
+                                    color: textColor)),
                           ],
                         ),
-                        OutlinedButton(
+                        ElevatedButton(
                           onPressed: () {},
-                          style: OutlinedButton.styleFrom(side: BorderSide(color: textColor.withValues(alpha: 0.3)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-                          child: Text("SETTLE", style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                          ),
+                          child: const Text("Settle"),
                         ),
                       ],
                     ),
@@ -181,8 +239,170 @@ class DashboardScreen extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 32),
         ],
+      ),
+    );
+  }
+
+  // ── Greeting header (name + profile avatar) ───────────────────────────────
+  Widget _buildGreeting(
+      BuildContext context, Color textColor, Color subTextColor, bool isDark) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return FutureBuilder<DocumentSnapshot>(
+      future: _userFuture,
+      builder: (context, snapshot) {
+        String name = 'Welcome';
+        String imageUrl = '';
+        if (snapshot.hasData && snapshot.data!.exists) {
+          final data = snapshot.data!.data() as Map<String, dynamic>;
+          final full = (data['full_name'] ?? '').toString().trim();
+          if (full.isNotEmpty) name = full.split(' ').first;
+          imageUrl = (data['profile_image_url'] ?? '').toString();
+        }
+
+        return Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${_greeting()} 👋',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: subTextColor)),
+                  const SizedBox(height: 2),
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                          color: textColor)),
+                ],
+              ),
+            ),
+            GestureDetector(
+              onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const ProfileScreen())),
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: accent.withValues(alpha: 0.5)),
+                ),
+                child: CircleAvatar(
+                  backgroundColor: isDark
+                      ? accent.withValues(alpha: 0.15)
+                      : AppPalette.primarySoft,
+                  backgroundImage:
+                      imageUrl.isNotEmpty ? NetworkImage(imageUrl) : null,
+                  child: imageUrl.isEmpty
+                      ? Icon(Iconsax.user, color: accent, size: 22)
+                      : null,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // ── Quick actions row ─────────────────────────────────────────────────────
+  Widget _buildQuickActions(BuildContext context, Color cardColor,
+      Color borderColor, Color textColor, Color subTextColor, bool isDark) {
+    return Row(
+      children: [
+        Expanded(
+          child: _actionCard(
+            context,
+            icon: Iconsax.shop,
+            label: 'Order Now',
+            sub: 'Fresh milk & more',
+            cardColor: cardColor,
+            borderColor: borderColor,
+            textColor: textColor,
+            subTextColor: subTextColor,
+            isDark: isDark,
+            onTap: () => widget.onNavigateToTab?.call(1),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _actionCard(
+            context,
+            icon: Iconsax.calendar,
+            label: 'Schedule',
+            sub: 'Plan ahead',
+            cardColor: cardColor,
+            borderColor: borderColor,
+            textColor: textColor,
+            subTextColor: subTextColor,
+            isDark: isDark,
+            onTap: () => widget.onNavigateToTab?.call(2),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _actionCard(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String sub,
+    required Color cardColor,
+    required Color borderColor,
+    required Color textColor,
+    required Color subTextColor,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Material(
+      color: cardColor,
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: borderColor, width: 0.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? accent.withValues(alpha: 0.15)
+                      : AppPalette.primarySoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: accent, size: 20),
+              ),
+              const SizedBox(height: 12),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: textColor)),
+              const SizedBox(height: 2),
+              Text(sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: subTextColor)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -241,7 +461,7 @@ class _UpcomingPreBookingsSection extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12.0),
               child: Row(
                 children: [
-                  const Icon(Icons.bookmark_rounded,
+                  const Icon(Iconsax.calendar_tick5,
                       size: 14, color: Color(0xFFF59E0B)),
                   const SizedBox(width: 6),
                   Text(
@@ -263,7 +483,7 @@ class _UpcomingPreBookingsSection extends StatelessWidget {
               textColor: textColor,
               subTextColor: subTextColor,
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
           ],
         );
       },

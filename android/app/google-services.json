@@ -12,7 +12,16 @@
           "package_name": "com.vibodh.shudh"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "743558420214-q15abj2b7o2g9mf61jd35ek4uh0qvmi4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.vibodh.shudh",
+            "certificate_hash": "aeeca52c8d54161f0f85c4aef63191f50edcd3ad"
+          }
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAEisKddOwGM1AYvW7r9IGATgZdkfsehJw"

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'catalog_screen.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
+import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,10 +17,10 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  static const List<Widget> _screens = [
-    DashboardScreen(),
-    CatalogScreen(),
-    CalendarScreen(),
+  late final List<Widget> _screens = [
+    DashboardScreen(onNavigateToTab: _onItemTapped),
+    const CatalogScreen(),
+    const CalendarScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -49,15 +51,13 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================================
 
   Widget _buildBottomNav() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10.r,
-            offset: Offset(0, -5.h),
-          ),
-        ],
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: isDark ? AppPalette.darkBorder : AppPalette.border),
+        ),
       ),
       child: BottomNavigationBar(
         currentIndex: _selectedIndex,
@@ -71,18 +71,18 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
+            icon: Icon(Iconsax.home),
+            activeIcon: Icon(Iconsax.home5),
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.storefront_outlined),
-            activeIcon: Icon(Icons.storefront),
+            icon: Icon(Iconsax.shop),
+            activeIcon: Icon(Iconsax.shop5),
             label: 'Catalog',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month),
+            icon: Icon(Iconsax.calendar),
+            activeIcon: Icon(Iconsax.calendar5),
             label: 'Schedule',
           ),
         ],

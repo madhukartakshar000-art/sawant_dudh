@@ -315,10 +315,10 @@ class _CartScreenState extends State<CartScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = Theme.of(context).scaffoldBackgroundColor;
     final cardColor = Theme.of(context).colorScheme.surface;
-    final textColor = isDark ? Colors.white : const Color(0xFF1B2418);
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subTextColor = isDark
         ? const Color(0xFFA8B5A2)
-        : const Color(0xFF4A6741).withValues(alpha: 0.7);
+        : const Color(0xFF3B82F6).withValues(alpha: 0.7);
     final cartItems = widget.cartMap.values.toList();
     final strings = AppStrings.of(context);
     final primaryColor = Theme.of(context).colorScheme.primary;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -75,13 +76,13 @@ class PreBookedOrderCard extends StatelessWidget {
   IconData _statusIcon(String status) {
     switch (status) {
       case 'PREBOOKED':
-        return Icons.schedule_rounded;
+        return Iconsax.clock;
       case 'CONFIRMED':
-        return Icons.check_circle_rounded;
+        return Iconsax.tick_circle5;
       case 'CANCELLED':
-        return Icons.cancel_rounded;
+        return Iconsax.close_circle5;
       default:
-        return Icons.info_rounded;
+        return Iconsax.info_circle5;
     }
   }
 
@@ -216,7 +217,7 @@ class PreBookedOrderCard extends StatelessWidget {
                               SizedBox(height: 4.h),
                               Row(
                                 children: [
-                                  Icon(Icons.calendar_today_rounded, size: 12.r, color: Theme.of(context).colorScheme.primary),
+                                  Icon(Iconsax.calendar, size: 12.r, color: Theme.of(context).colorScheme.primary),
                                   SizedBox(width: 4.w),
                                   Text(
                                     '$deliveryDate${pickupTime.isNotEmpty ? ' @ $pickupTime' : ''}',
@@ -237,7 +238,7 @@ class PreBookedOrderCard extends StatelessWidget {
                               Row(
                                 children: [
                                   Icon(
-                                    paymentMethod == 'counter' ? Icons.storefront_outlined : Icons.account_balance_wallet_outlined,
+                                    paymentMethod == 'counter' ? Iconsax.shop : Iconsax.wallet_money,
                                     size: 12.r,
                                     color: paymentMethod == 'counter' ? Colors.orange : const Color(0xFF10B981),
                                   ),

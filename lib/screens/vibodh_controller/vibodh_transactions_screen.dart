@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 
 class VibodhTransactionsScreen extends StatelessWidget {
   final VoidCallback onOpenDrawer;
@@ -21,7 +22,7 @@ class VibodhTransactionsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.menu_rounded, size: 24),
+          icon: const Icon(Iconsax.menu_1, size: 22),
           onPressed: onOpenDrawer,
         ),
       ),
@@ -51,7 +52,7 @@ class VibodhTransactionsScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.receipt_long_rounded, size: 64, color: isDark ? Colors.white10 : Colors.black12),
+                  Icon(Iconsax.receipt_2, size: 64, color: isDark ? Colors.white10 : Colors.black12),
                   const SizedBox(height: 16),
                   Text("No paid transactions yet.", style: GoogleFonts.inter(color: isDark ? Colors.white38 : Colors.black38, fontWeight: FontWeight.w600)),
                 ],
@@ -90,7 +91,7 @@ class VibodhTransactionsScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
-                          orderType == 'LEDGER' ? Icons.account_balance_wallet : Icons.payments_rounded,
+                          orderType == 'LEDGER' ? Iconsax.wallet_money : Iconsax.money,
                           color: orderType == 'LEDGER' ? Colors.purple : Colors.green,
                         ),
                       ),

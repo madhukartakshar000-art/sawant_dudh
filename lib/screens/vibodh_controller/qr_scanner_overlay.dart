@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import '../../utils/pin_helper.dart';
 import '../../utils/haptic_helper.dart';
 
@@ -160,7 +161,7 @@ class _QRScannerOverlayState extends State<QRScannerOverlay> {
               const Spacer(),
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, size: 24),
+                icon: const Icon(Iconsax.close_circle, size: 24),
               ),
             ],
           ),
@@ -305,7 +306,7 @@ class _QRScannerOverlayState extends State<QRScannerOverlay> {
                       // Actually, if we have a small queue, we can check all pending orders.
                       _verifyByPinOnly(_pinController.text);
                     },
-                    icon: const Icon(Icons.check_rounded, color: Colors.white, size: 32),
+                    icon: const Icon(Iconsax.tick_circle, color: Colors.white, size: 32),
                   ),
                 ),
               ],

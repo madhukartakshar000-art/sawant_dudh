@@ -84,6 +84,8 @@ class AuthService {
       throw Exception('Please enter a valid 10-digit mobile number.');
     }
 
+    debugPrint('OTP ► sending verification SMS to: $formattedPhone');
+
     await _auth.verifyPhoneNumber(
       phoneNumber: formattedPhone,
       verificationCompleted: onVerificationCompleted,

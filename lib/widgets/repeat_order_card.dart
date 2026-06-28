@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:iconsax/iconsax.dart';
 import 'dart:math';
 
 import '../screens/catalog_screen.dart';
@@ -98,7 +99,7 @@ class RepeatOrderCard extends StatelessWidget {
                       color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.auto_awesome_rounded, color: Theme.of(context).colorScheme.primary, size: 20),
+                    child: Icon(Iconsax.flash_1, color: Theme.of(context).colorScheme.primary, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Text(
@@ -153,7 +154,7 @@ class RepeatOrderCard extends StatelessWidget {
                       side: BorderSide(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    child: Icon(Icons.add_shopping_cart_rounded, color: Theme.of(context).colorScheme.primary),
+                    child: Icon(Iconsax.shopping_cart, color: Theme.of(context).colorScheme.primary),
                   ),
                 ],
               ),

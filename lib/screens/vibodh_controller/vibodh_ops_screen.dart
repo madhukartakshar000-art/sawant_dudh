@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import 'qr_scanner_overlay.dart';
 import '../../utils/haptic_helper.dart';
 import 'vibodh_pos_screen.dart';
@@ -55,7 +56,7 @@ class _VibodhOpsScreenState extends State<VibodhOpsScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.menu_rounded, size: 24),
+          icon: const Icon(Iconsax.menu_1, size: 22),
           onPressed: widget.onOpenDrawer,
         ),
         bottom: TabBar(
@@ -300,18 +301,11 @@ class _TodayOrdersTab extends StatelessWidget {
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    )
-                  ],
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.qr_code_scanner_rounded,
+                    const Icon(Iconsax.scan_barcode,
                         color: Colors.white, size: 22),
                     const SizedBox(width: 8),
                     Text(
@@ -347,18 +341,11 @@ class _TodayOrdersTab extends StatelessWidget {
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF059669).withValues(alpha: 0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    )
-                  ],
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.point_of_sale_rounded,
+                    const Icon(Iconsax.receipt_2,
                         color: Colors.white, size: 22),
                     const SizedBox(width: 8),
                     Text(
@@ -404,7 +391,7 @@ class _TodayOrdersTab extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.done_all_rounded,
+          Icon(Iconsax.tick_circle,
               size: 64, color: isDark ? Colors.white10 : Colors.black12),
           const SizedBox(height: 16),
           Text(
@@ -600,7 +587,7 @@ class _PreBookingsTab extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.bookmark_border_rounded,
+                Icon(Iconsax.calendar,
                     size: 64,
                     color: isDark ? Colors.white10 : Colors.black12),
                 const SizedBox(height: 16),
@@ -693,8 +680,8 @@ class _PreBookingsTab extends StatelessWidget {
               children: [
                 Icon(
                   isConfirmed
-                      ? Icons.check_circle_rounded
-                      : Icons.schedule_rounded,
+                      ? Iconsax.tick_circle
+                      : Iconsax.clock,
                   size: 14,
                   color: isConfirmed
                       ? const Color(0xFF10B981)
@@ -760,7 +747,7 @@ class _PreBookingsTab extends StatelessWidget {
                 // Delivery date + slot
                 Row(
                   children: [
-                    Icon(Icons.calendar_today_rounded,
+                    Icon(Iconsax.calendar,
                         size: 13,
                         color: isDark ? Colors.white54 : Colors.black45),
                     const SizedBox(width: 6),
@@ -779,7 +766,7 @@ class _PreBookingsTab extends StatelessWidget {
                 // Customer phone
                 Row(
                   children: [
-                    Icon(Icons.person_outline_rounded,
+                    Icon(Iconsax.user,
                         size: 13,
                         color: isDark ? Colors.white38 : Colors.black38),
                     const SizedBox(width: 6),
@@ -793,8 +780,8 @@ class _PreBookingsTab extends StatelessWidget {
                     const SizedBox(width: 12),
                     Icon(
                       paymentMethod == 'counter'
-                          ? Icons.storefront_outlined
-                          : Icons.account_balance_wallet_outlined,
+                          ? Iconsax.shop
+                          : Iconsax.wallet_money,
                       size: 13,
                       color: paymentMethod == 'counter'
                           ? Colors.orange
@@ -899,7 +886,7 @@ class _PreBookingsTab extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.check_rounded,
+                              const Icon(Iconsax.tick_circle,
                                   size: 16, color: Colors.white),
                               const SizedBox(width: 6),
                               Text(
@@ -923,7 +910,7 @@ class _PreBookingsTab extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () =>
                           _rejectBooking(context, docId, orderId),
-                      icon: const Icon(Icons.cancel_outlined,
+                      icon: const Icon(Iconsax.close_circle,
                           size: 16, color: Colors.red),
                       label: Text(
                         'Cancel Booking',
@@ -989,7 +976,7 @@ class _AwaitingPaymentTab extends StatelessWidget {
                     color: const Color(0xFF10B981).withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check_circle_outline_rounded,
+                  child: const Icon(Iconsax.tick_circle,
                       color: Color(0xFF10B981), size: 44),
                 ),
                 const SizedBox(height: 16),
@@ -1049,7 +1036,7 @@ class _AwaitingPaymentTab extends StatelessWidget {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.hourglass_top_rounded, color: Color(0xFFF59E0B), size: 12),
+                              Icon(Iconsax.timer_1, color: Color(0xFFF59E0B), size: 12),
                               SizedBox(width: 4),
                               Text('AWAITING PAYMENT',
                                   style: TextStyle(color: Color(0xFFF59E0B), fontSize: 10, fontWeight: FontWeight.w800)),
@@ -1086,7 +1073,7 @@ class _AwaitingPaymentTab extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(Icons.account_balance_wallet_rounded, color: subColor, size: 13),
+                          Icon(Iconsax.wallet_money, color: subColor, size: 13),
                           const SizedBox(width: 6),
                           Flexible(child: Text('UPI: $upiId', style: TextStyle(color: subColor, fontSize: 12, fontWeight: FontWeight.w500))),
                         ]),
@@ -1097,7 +1084,7 @@ class _AwaitingPaymentTab extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: () => _confirm(context, doc.id, orderId),
-                        icon: const Icon(Icons.check_circle_rounded, size: 18, color: Colors.white),
+                        icon: const Icon(Iconsax.tick_circle5, size: 18, color: Colors.white),
                         label: const Text('Confirm Payment Received',
                             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Colors.white)),
                         style: ElevatedButton.styleFrom(

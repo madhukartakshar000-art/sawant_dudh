@@ -2,10 +2,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_strings.dart';
+import '../theme/app_theme.dart';
 
 // ─── PRECISE S-FLOW CLIPPERS ────────────────────────────────────────────────
 // Designed to match the "Horizontal -> Curve -> 45deg -> Curve -> Horizontal" flow.
@@ -236,10 +238,10 @@ class BannerMapSection extends StatelessWidget {
                                     ),
                                     child: const Text(
                                       "Find us here",
-                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1B2418)),
+                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                                     ),
                                   ),
-                                  const Icon(Icons.location_on, color: Colors.red, size: 55),
+                                  const Icon(Iconsax.location5, color: Colors.red, size: 50),
                                 ],
                               ),
                             ),
@@ -326,7 +328,7 @@ class BannerMapSection extends StatelessWidget {
                                           child: Text(
                                             "Pure & Natural",
                                             style: GoogleFonts.dancingScript(
-                                              color: const Color(0xFF1B2418),
+                                              color: const Color(0xFF0F172A),
                                               fontSize: 22,
                                               fontWeight: FontWeight.bold,
                                               shadows: [
@@ -390,13 +392,13 @@ class BannerMapSection extends StatelessWidget {
                       gradient: LinearGradient(
                         colors: [
                           Colors.white.withValues(alpha: 0.8),
-                          const Color(0xFF4A6741).withValues(alpha: 0.3),
+                          AppPalette.primary.withValues(alpha: 0.3),
                           Colors.white.withValues(alpha: 0.8),
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF4A6741).withValues(alpha: 0.15),
+                          color: AppPalette.primary.withValues(alpha: 0.15),
                           blurRadius: 25,
                           spreadRadius: 2,
                         ),
@@ -425,10 +427,10 @@ class BannerMapSection extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF4A6741).withValues(alpha: 0.1),
+                                    color: AppPalette.primary.withValues(alpha: 0.1),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.water_drop_rounded, size: 24, color: Color(0xFF4A6741)),
+                                  child: const Icon(Icons.water_drop_rounded, size: 24, color: AppPalette.primary),
                                 ),
                                 const SizedBox(width: 16),
                                 Column(
@@ -438,7 +440,7 @@ class BannerMapSection extends StatelessWidget {
                                     const Text(
                                       "PICKUP TIMING", // Updated from PICKUP
                                       style: TextStyle(
-                                        color: Color(0xFF4A6741), 
+                                        color: AppPalette.primary, 
                                         fontWeight: FontWeight.w900, 
                                         fontSize: 10,
                                         letterSpacing: 2.0,
@@ -447,7 +449,7 @@ class BannerMapSection extends StatelessWidget {
                                     const Text(
                                       "04:00 PM - 09:00 PM",
                                       style: TextStyle(
-                                        color: Color(0xFF1B2418), 
+                                        color: Color(0xFF0F172A), 
                                         fontWeight: FontWeight.w900, 
                                         fontSize: 16,
                                         letterSpacing: -0.5,
@@ -524,9 +526,9 @@ class BannerMapSection extends StatelessWidget {
                 left: 24,
                 child: FloatingActionButton.extended(
                   onPressed: _openDirections,
-                  backgroundColor: const Color(0xFF4A6741), // Nature Green
+                  backgroundColor: AppPalette.primary, // Nature Green
                   elevation: 4,
-                  icon: const Icon(Icons.map_rounded, color: Colors.white),
+                  icon: const Icon(Iconsax.map, color: Colors.white),
                   label: Text(
                     strings.getDirections, 
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)

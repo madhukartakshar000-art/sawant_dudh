@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 
@@ -32,7 +33,7 @@ class _VibodhAnalyticsScreenState extends State<VibodhAnalyticsScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.menu_rounded),
+          icon: const Icon(Iconsax.menu_1),
           onPressed: widget.onOpenDrawer,
         ),
       ),
@@ -125,7 +126,7 @@ class _VibodhAnalyticsScreenState extends State<VibodhAnalyticsScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             IconButton(
-              icon: const Icon(Icons.chevron_left),
+              icon: const Icon(Iconsax.arrow_left_2),
               onPressed: () => setState(() => _selectedDate = DateTime(_selectedDate.year, _selectedDate.month - 1, 1)),
             ),
             Text(
@@ -133,7 +134,7 @@ class _VibodhAnalyticsScreenState extends State<VibodhAnalyticsScreen> {
               style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w900),
             ),
             IconButton(
-              icon: const Icon(Icons.chevron_right),
+              icon: const Icon(Iconsax.arrow_right_3),
               onPressed: () => setState(() => _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + 1, 1)),
             ),
           ],
@@ -237,9 +238,9 @@ class _VibodhAnalyticsScreenState extends State<VibodhAnalyticsScreen> {
           children: [
             Row(
               children: [
-                Expanded(child: _buildStatCard("REVENUE", "₹${totalRevenue.toStringAsFixed(0)}", Icons.account_balance_wallet, Colors.green, cardColor)),
+                Expanded(child: _buildStatCard("REVENUE", "₹${totalRevenue.toStringAsFixed(0)}", Iconsax.wallet_money, Colors.green, cardColor)),
                 const SizedBox(width: 12),
-                Expanded(child: _buildStatCard("ORDERS", "$totalOrders", Icons.receipt_long, Colors.blue, cardColor)),
+                Expanded(child: _buildStatCard("ORDERS", "$totalOrders", Iconsax.receipt_2, Colors.blue, cardColor)),
               ],
             ),
             const SizedBox(height: 12),
@@ -252,8 +253,8 @@ class _VibodhAnalyticsScreenState extends State<VibodhAnalyticsScreen> {
                     child: _buildStatCard(
                       "TOP SELLING", 
                       topItem.isNotEmpty ? topItem.first.key : "N/A", 
-                      Icons.star, 
-                      Colors.purple, 
+                      Iconsax.star1,
+                      Colors.purple,
                       cardColor,
                       subtitle: topItem.isNotEmpty ? "₹${topItem.first.value.toStringAsFixed(0)}" : null
                     ),

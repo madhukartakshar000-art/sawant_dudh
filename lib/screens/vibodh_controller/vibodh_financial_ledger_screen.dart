@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 
 class VibodhFinancialLedgerScreen extends StatelessWidget {
   final VoidCallback onOpenDrawer;
@@ -81,7 +82,7 @@ class VibodhFinancialLedgerScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.menu_rounded, size: 24),
+          icon: const Icon(Iconsax.menu_1, size: 22),
           onPressed: onOpenDrawer,
         ),
       ),
@@ -110,7 +111,7 @@ class VibodhFinancialLedgerScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.check_circle_outline_rounded, size: 64, color: isDark ? Colors.white10 : Colors.black12),
+                  Icon(Iconsax.tick_circle, size: 64, color: isDark ? Colors.white10 : Colors.black12),
                   const SizedBox(height: 16),
                   Text("All dues are settled!", style: GoogleFonts.inter(color: isDark ? Colors.white38 : Colors.black38, fontWeight: FontWeight.w600)),
                 ],
@@ -142,7 +143,7 @@ class VibodhFinancialLedgerScreen extends StatelessWidget {
                           color: Colors.orange.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.account_balance_wallet_rounded, color: Colors.orange),
+                        child: const Icon(Iconsax.wallet_money, color: Colors.orange),
                       ),
                       const SizedBox(width: 16),
                       Expanded(

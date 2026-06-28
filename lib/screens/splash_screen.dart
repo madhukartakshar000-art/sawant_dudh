@@ -8,6 +8,7 @@ import 'gatekeeper.dart';
 import '../providers/language_provider.dart';
 import 'language_selection_screen.dart';
 import '../widgets/liquid_brand_text.dart';
+import '../theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -99,8 +100,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF4A6741).withValues(alpha: 0.2), // Nature Green tint
-                  const Color(0xFF1B2418).withValues(alpha: 0.6), // Deep Forest fade
+                  AppPalette.primary.withValues(alpha: 0.25), // Blue brand tint
+                  AppPalette.primaryDark.withValues(alpha: 0.65), // Deep blue fade
                 ],
               ),
             ),

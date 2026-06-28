@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:iconsax/iconsax.dart';
 import 'dart:math';
 
 import '../screens/upi_payment_waiting_screen.dart';
 import '../widgets/payment_sheet.dart';
 import '../l10n/app_strings.dart';
+import '../theme/app_theme.dart';
 import '../services/offline_order_queue.dart';
 import '../services/connectivity_service.dart';
 import '../services/whatsapp_notification_service.dart';
@@ -136,7 +138,7 @@ class _CartScreenState extends State<CartScreen> {
       context,
       amount: _calculateTotal,
       canUseCredit: canUseCredit,
-      merchantUpiId: 'sudhakarshinde2905@oksbi',
+      merchantUpiId: 'Q584381474@ybl',
       isPreBooking: _isPreBooking,
     );
 
@@ -346,7 +348,7 @@ class _CartScreenState extends State<CartScreen> {
               orderId: shortOrderId,
               firestoreDocId: docRef.id,
               amount: _calculateTotal,
-              merchantUpiId: 'sudhakarshinde2905@oksbi',
+              merchantUpiId: 'Q584381474@ybl',
               customerUpiId: upiId ?? '',
               txnRef: txnId ?? shortOrderId,
             ),
@@ -366,8 +368,8 @@ class _CartScreenState extends State<CartScreen> {
               ),
             ),
             backgroundColor: isActualPrebook
-                ? const Color(0xFFF59E0B)
-                : const Color(0xFF2563EB),
+                ? AppPalette.amber
+                : AppPalette.primary,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 4),
           ),
@@ -395,10 +397,8 @@ class _CartScreenState extends State<CartScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = Theme.of(context).scaffoldBackgroundColor;
     final cardColor = Theme.of(context).colorScheme.surface;
-    final textColor = isDark ? Colors.white : const Color(0xFF1B2418);
-    final subTextColor = isDark
-        ? const Color(0xFFA8B5A2)
-        : const Color(0xFF4A6741).withValues(alpha: 0.7);
+    final textColor = isDark ? AppPalette.darkInk : AppPalette.ink;
+    final subTextColor = isDark ? AppPalette.darkInkMuted : AppPalette.inkMuted;
     final cartItems = widget.cartMap.values.toList();
     final strings = AppStrings.of(context);
     final primaryColor = Theme.of(context).colorScheme.primary;
@@ -455,19 +455,28 @@ class _CartScreenState extends State<CartScreen> {
 
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12),
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: cardColor,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: isDark
-                                ? primaryColor.withValues(alpha: 0.2)
-                                : const Color(0xFFE5E7EB),
+                            color: isDark ? AppPalette.darkBorder : AppPalette.border,
                           ),
+                          boxShadow: isDark ? null : AppPalette.cardShadow(),
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: primaryColor.withValues(alpha: 0.10),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(Iconsax.shopping_bag,
+                                  color: primaryColor, size: 22),
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,7 +484,7 @@ class _CartScreenState extends State<CartScreen> {
                                   Text(
                                     data['name'] ?? '',
                                     style: TextStyle(
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
                                       fontSize: 15,
                                       color: textColor,
                                     ),
@@ -486,17 +495,19 @@ class _CartScreenState extends State<CartScreen> {
                                     style: TextStyle(
                                       color: subTextColor,
                                       fontSize: 12,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               '₹${(price * qty).toStringAsFixed(0)}',
                               style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 18,
-                                color: primaryColor,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 17,
+                                color: textColor,
                               ),
                             ),
                           ],
@@ -533,22 +544,13 @@ class _CartScreenState extends State<CartScreen> {
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(24),
                         ),
-                        boxShadow: isDark
-                            ? []
-                            : [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.05),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, -4),
-                                ),
-                              ],
-                        border: isDark
-                            ? Border(
-                                top: BorderSide(
-                                  color: primaryColor.withValues(alpha: 0.2),
-                                ),
-                              )
-                            : null,
+                        border: Border(
+                          top: BorderSide(
+                            color: isDark
+                                ? primaryColor.withValues(alpha: 0.2)
+                                : AppPalette.border,
+                          ),
+                        ),
                       ),
                       child: SafeArea(
                         child: Column(
@@ -595,7 +597,7 @@ class _CartScreenState extends State<CartScreen> {
                                         value: _selectedPickupTime,
                                         dropdownColor: cardColor,
                                         icon: Icon(
-                                          Icons.access_time_rounded,
+                                          Iconsax.clock,
                                           color: primaryColor,
                                         ),
                                         style: TextStyle(
@@ -667,7 +669,7 @@ class _CartScreenState extends State<CartScreen> {
                                 child: const Row(
                                   children: [
                                     Icon(
-                                      Icons.warning_amber_rounded,
+                                      Iconsax.danger,
                                       color: Colors.red,
                                       size: 16,
                                     ),
@@ -707,8 +709,8 @@ class _CartScreenState extends State<CartScreen> {
                                       )
                                     : Icon(
                                         _isPreBooking
-                                            ? Icons.bookmark_add_rounded
-                                            : Icons.payment_rounded,
+                                            ? Iconsax.calendar_add
+                                            : Iconsax.card,
                                         color: Colors.white,
                                         size: 20,
                                       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../models/product.dart';
 
@@ -54,14 +55,14 @@ class _VibodhCatalogManagerState extends State<VibodhCatalogManager> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.menu_rounded),
+          icon: const Icon(Iconsax.menu_1),
           onPressed: widget.onOpenDrawer,
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddProductSheet,
         backgroundColor: const Color(0xFF3B82F6),
-        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        icon: const Icon(Iconsax.add, color: Colors.white),
         label: Text(
           'Add Product',
           style: GoogleFonts.inter(fontWeight: FontWeight.w800, color: Colors.white),
@@ -168,7 +169,7 @@ class _VibodhCatalogManagerState extends State<VibodhCatalogManager> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: IconButton(
-                      icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 18),
+                      icon: const Icon(Iconsax.edit_2, color: Colors.white, size: 18),
                       constraints: const BoxConstraints(),
                       padding: const EdgeInsets.all(6),
                       onPressed: () => _showEditProductSheet(product),
@@ -270,7 +271,7 @@ class _VibodhCatalogManagerState extends State<VibodhCatalogManager> {
     return Container(
       color: Colors.grey.withValues(alpha: 0.1),
       child: const Center(
-        child: Icon(Icons.inventory_2_outlined, color: Colors.grey, size: 32),
+        child: Icon(Iconsax.box, color: Colors.grey, size: 32),
       ),
     );
   }

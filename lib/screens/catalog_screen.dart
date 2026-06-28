@@ -2,14 +2,17 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:iconsax/iconsax.dart';
 
 import 'cart_screen.dart';
 import '../widgets/custom_drawer.dart';
+import '../widgets/payment_sheet.dart';
 import '../models/product.dart';
 import '../widgets/product_card.dart';
 import '../services/catalog_seeder.dart';
 import '../services/local_product_cache.dart';
 import '../services/connectivity_service.dart';
+import '../theme/app_theme.dart';
 import '../l10n/app_strings.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -62,55 +65,102 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
+  /// DEBUG ONLY: fires a real ₹1 UPI payment to the merchant VPA so the
+  /// payment flow can be tested without building a cart.
+  Future<void> _testOneRupeePayment() async {
+    final result = await PaymentSheet.show(
+      context,
+      amount: 1.0,
+      canUseCredit: false,
+      merchantUpiId: 'Q584381474@ybl',
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result == null
+              ? 'Test ₹1 payment cancelled'
+              : 'Test ₹1 payment started via ${result.method}'
+                  '${result.txnId != null ? ' • ${result.txnId}' : ''}',
+        ),
+        backgroundColor: result == null ? Colors.grey.shade700 : AppPalette.primary,
+      ),
+    );
+  }
+
+  /// Persistent "View Bag" bar shown at the bottom when the cart has items,
+  /// mirroring the reference catalog screen.
+  Widget _buildViewBagBar(BuildContext context, bool isDark) {
+    final strings = AppStrings.of(context);
+    final ink = isDark ? AppPalette.darkInk : AppPalette.ink;
+    final muted = isDark ? AppPalette.darkInkMuted : AppPalette.inkMuted;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? AppPalette.darkSurface : AppPalette.surface,
+        border: Border(
+          top: BorderSide(color: isDark ? AppPalette.darkBorder : AppPalette.border),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20.w, 12.h, 16.w, 12.h),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Total items in bag',
+                      style: TextStyle(fontSize: 12.sp, color: muted, fontWeight: FontWeight.w500),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      '$_totalCartItems ${_totalCartItems == 1 ? 'item' : 'items'}  ·  ₹${_cartTotal().toStringAsFixed(0)}',
+                      style: TextStyle(fontSize: 16.sp, color: ink, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 12.w),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          CartScreen(cartMap: _cartMap, scheduledDate: widget.scheduledDate),
+                    ),
+                  ).then((_) => setState(() {}));
+                },
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 14.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
+                ),
+                child: Text(strings.viewCart),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = Theme.of(context).scaffoldBackgroundColor;
-    final textColor = isDark ? Colors.white : const Color(0xFF111827);
-    final subTextColor = isDark ? const Color(0xFF8A8D93) : const Color(0xFF6B7280);
+    final textColor = isDark ? AppPalette.darkInk : AppPalette.ink;
+    final subTextColor = isDark ? AppPalette.darkInkMuted : AppPalette.inkMuted;
     final strings = AppStrings.of(context);
 
     return Scaffold(
       backgroundColor: bgColor,
       drawer: const CustomDrawer(),
-      floatingActionButton: _totalCartItems > 0
-          ? FloatingActionButton.extended(
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => CartScreen(cartMap: _cartMap, scheduledDate: widget.scheduledDate)))
-                    .then((_) => setState(() {}));
-              },
-              backgroundColor: const Color(0xFF2563EB),
-              elevation: 6,
-              icon: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(Icons.shopping_cart_rounded, color: Colors.white, size: 26),
-                  Positioned(
-                    right: -6,
-                    top: -6,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.redAccent,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
-                      ),
-                      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                      child: Text(
-                        '$_totalCartItems',
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              label: Text(
-                '${strings.viewCart}  â‚¹${_cartTotal().toStringAsFixed(0)}',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14, letterSpacing: 0.3),
-              ),
-            )
-          : null,
+      bottomSheet: _totalCartItems > 0 ? _buildViewBagBar(context, isDark) : null,
       appBar: AppBar(
         backgroundColor: bgColor,
         elevation: 0,
@@ -127,7 +177,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
         actions: [
           if (kDebugMode)
             IconButton(
-              icon: const Icon(Icons.cloud_download_outlined, color: Colors.blueAccent),
+              icon: const Icon(Icons.currency_rupee_rounded, color: AppPalette.primary),
+              tooltip: 'TEST ₹1 PAYMENT',
+              onPressed: _testOneRupeePayment,
+            ),
+          if (kDebugMode)
+            IconButton(
+              icon: const Icon(Icons.cloud_download_outlined, color: AppPalette.primary),
               tooltip: 'SYNC DATABASE',
               onPressed: () async {
                 await seedInitialProducts();
@@ -144,17 +200,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
         children: [
           Container(
             color: bgColor,
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
             child: TextField(
-              style: TextStyle(color: textColor),
+              style: TextStyle(color: textColor, fontWeight: FontWeight.w500),
               onChanged: (value) => setState(() => _searchQuery = value.toLowerCase()),
               decoration: InputDecoration(
                 hintText: strings.searchProducts,
-                hintStyle: TextStyle(color: subTextColor),
-                prefixIcon: Icon(Icons.search, color: subTextColor),
-                filled: true,
-                fillColor: isDark ? Colors.black26 : const Color(0xFFF3F4F6),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide.none),
+                prefixIcon: Icon(Iconsax.search_normal, color: subTextColor, size: 20.w),
               ),
             ),
           ),
@@ -170,7 +222,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   color: Colors.orange.shade100,
                   child: Row(
                     children: [
-                      Icon(Icons.cloud_off, color: Colors.orange.shade700, size: 20),
+                      Icon(Iconsax.cloud_cross, color: Colors.orange.shade700, size: 20),
                       SizedBox(width: 12.w),
                       Expanded(
                         child: Text(
@@ -190,7 +242,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               future: _loadProductsOfflineFirst(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) return Center(child: Text('Error loading catalog.', style: TextStyle(color: textColor)));
-                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: Color(0xFF2563EB)));
+                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator(color: AppPalette.primary));
 
                 final docs = snapshot.data ?? [];
                 final categories = _categoriesFromProducts(docs);
@@ -213,27 +265,40 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   children: [
                     Container(
                       color: bgColor,
-                      height: 60.h,
-                      child: ListView.builder(
+                      height: 56.h,
+                      child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 6.h),
                         itemCount: categories.length,
+                        separatorBuilder: (_, i) => SizedBox(width: 8.w),
                         itemBuilder: (context, index) {
                           final category = categories[index];
                           final isSelected = _selectedCategory == category;
-                          return Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 10.h),
-                            child: ChoiceChip(
-                              label: Text(category),
-                              selected: isSelected,
-                              onSelected: (selected) => setState(() => _selectedCategory = category),
-                              selectedColor: const Color(0xFF2563EB),
-                              labelStyle: TextStyle(
-                                color: isSelected ? Colors.white : (isDark ? Colors.white70 : const Color(0xFF4B5563)),
-                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                          return GestureDetector(
+                            onTap: () => setState(() => _selectedCategory = category),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              alignment: Alignment.center,
+                              padding: EdgeInsets.symmetric(horizontal: 18.w),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppPalette.primary
+                                    : (isDark ? Colors.white10 : AppPalette.surface),
+                                borderRadius: BorderRadius.circular(30.r),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppPalette.primary
+                                      : (isDark ? AppPalette.darkBorder : AppPalette.border),
+                                ),
                               ),
-                              backgroundColor: isDark ? Colors.black26 : const Color(0xFFF3F4F6),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+                              child: Text(
+                                category,
+                                style: TextStyle(
+                                  color: isSelected ? Colors.white : subTextColor,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                  fontSize: 13.sp,
+                                ),
+                              ),
                             ),
                           );
                         },

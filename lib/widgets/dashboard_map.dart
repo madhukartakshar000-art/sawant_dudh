@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -60,7 +61,7 @@ class DashboardMap extends StatelessWidget {
                       width: 80,
                       height: 80,
                       child: const Icon(
-                        Icons.location_on,
+                        Iconsax.location5,
                         color: Colors.red,
                         size: 40,
                       ),
@@ -75,7 +76,7 @@ class DashboardMap extends StatelessWidget {
               child: FloatingActionButton.extended(
                 onPressed: _openDirections,
                 backgroundColor: const Color(0xFF2563EB),
-                icon: const Icon(Icons.directions, color: Colors.white),
+                icon: const Icon(Iconsax.routing, color: Colors.white),
                 label: Text(
                   AppStrings.of(context).getDirections,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),

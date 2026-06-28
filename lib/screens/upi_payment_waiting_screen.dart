@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// Shown after placing a PAYMENT_AWAITING order.
@@ -46,7 +47,7 @@ class _UpiPaymentWaitingScreenState extends State<UpiPaymentWaitingScreen>
   late Animation<double> _pulseAnim;
   late Animation<double> _successScale;
 
-  static const _primaryColor = Color(0xFF2563EB);
+  static const _primaryColor = Color(0xFF3B82F6);
   static const _successColor = Color(0xFF10B981);
 
   @override
@@ -161,7 +162,7 @@ class _UpiPaymentWaitingScreenState extends State<UpiPaymentWaitingScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.receipt_long_rounded,
+                const Icon(Iconsax.receipt_2,
                     color: _primaryColor, size: 15),
                 const SizedBox(width: 6),
                 Text('Order ${widget.orderId}',
@@ -306,7 +307,7 @@ class _UpiPaymentWaitingScreenState extends State<UpiPaymentWaitingScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.info_outline_rounded,
+                  const Icon(Iconsax.info_circle,
                       color: Color(0xFFF59E0B), size: 15),
                   const SizedBox(width: 8),
                   Flexible(
@@ -373,7 +374,7 @@ class _UpiPaymentWaitingScreenState extends State<UpiPaymentWaitingScreen>
                   color: _successColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_circle_rounded,
+                child: const Icon(Iconsax.tick_circle5,
                     color: _successColor, size: 64),
               ),
             ),
@@ -415,7 +416,7 @@ class _UpiPaymentWaitingScreenState extends State<UpiPaymentWaitingScreen>
                 color: Colors.red.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.cancel_rounded,
+              child: const Icon(Iconsax.close_circle5,
                   color: Colors.red, size: 58),
             ),
             const SizedBox(height: 24),

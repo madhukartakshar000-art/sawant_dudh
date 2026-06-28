@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:iconsax/iconsax.dart';
 
-import '../main.dart'; 
+import '../main.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/profile_screen.dart';
@@ -77,7 +78,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                         ? NetworkImage(profileImageUrl)
                         : null,
                     child: profileImageUrl.isEmpty
-                        ? const Icon(Icons.person, color: Colors.white, size: 32)
+                        ? const Icon(Iconsax.user, color: Colors.white, size: 30)
                         : null,
                   ),
                 ),
@@ -85,8 +86,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
             },
           ),
           
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
           SwitchListTile(
-            secondary: Icon(isDark ? Icons.dark_mode : Icons.light_mode, color: Theme.of(context).colorScheme.primary),
+            secondary: Icon(isDark ? Iconsax.moon : Iconsax.sun_1, color: Theme.of(context).colorScheme.primary),
             title: const Text('Dark Mode', style: TextStyle(fontWeight: FontWeight.w600)),
             value: isDark,
             activeThumbColor: Theme.of(context).colorScheme.primary,
@@ -97,7 +102,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
           ),
 
           ListTile(
-            leading: Icon(Icons.language, color: Theme.of(context).colorScheme.primary),
+            leading: Icon(Iconsax.global, color: Theme.of(context).colorScheme.primary),
             title: const Text('Language / भाषा', style: TextStyle(fontWeight: FontWeight.w600)),
             onTap: () {
               Navigator.pop(context);
@@ -107,7 +112,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
           const Divider(),
 
           ListTile(
-            leading: Icon(Icons.home, color: Theme.of(context).colorScheme.primary),
+            leading: Icon(Iconsax.home, color: Theme.of(context).colorScheme.primary),
             title: Text('Home Dashboard', style: TextStyle(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
             onTap: () {
               Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => const HomeScreen()), (route) => false);
@@ -115,7 +120,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
           ),
 
           ListTile(
-            leading: const Icon(Icons.person_outline),
+            leading: const Icon(Iconsax.user_edit),
             title: const Text('Update Profile', style: TextStyle(fontWeight: FontWeight.w600)),
             onTap: () {
               Navigator.pop(context);
@@ -133,11 +138,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
           ),
 
           _PreferencesSection(userPhone: userPhone),
-          
-          const Spacer(),
-          const Divider(),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.logout, color: Colors.redAccent),
+            leading: const Icon(Iconsax.logout, color: Colors.redAccent),
             title: const Text('Logout', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w800)),
             onTap: () async {
               await FirebaseAuth.instance.signOut();
@@ -254,7 +260,7 @@ class _PreferencesSectionState extends State<_PreferencesSection> {
       children: [
         // ── Pickup Window ──
         ListTile(
-          leading: const Icon(Icons.access_time),
+          leading: const Icon(Iconsax.clock),
           title: const Text('Default Pickup Time', style: TextStyle(fontWeight: FontWeight.w600)),
           trailing: SizedBox(
             width: 100,
@@ -268,7 +274,7 @@ class _PreferencesSectionState extends State<_PreferencesSection> {
                     style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ),
-                const Icon(Icons.chevron_right, size: 20),
+                const Icon(Iconsax.arrow_right_3, size: 18),
               ],
             ),
           ),
@@ -277,7 +283,7 @@ class _PreferencesSectionState extends State<_PreferencesSection> {
 
         // ── Use Default Pickup Time Toggle ──
         SwitchListTile(
-          secondary: const Icon(Icons.repeat),
+          secondary: const Icon(Iconsax.repeate_one),
           title: const Text('Use Default Time', style: TextStyle(fontWeight: FontWeight.w600)),
           subtitle: const Text('Auto-fill pickup time for all orders', style: TextStyle(fontSize: 12)),
           value: _useDefaultPickupTime,
@@ -292,7 +298,7 @@ class _PreferencesSectionState extends State<_PreferencesSection> {
 
         // ── WhatsApp Notifications ──
         SwitchListTile(
-          secondary: const Icon(Icons.notifications_active),
+          secondary: const Icon(Iconsax.notification),
           title: const Text('WhatsApp Notifications', style: TextStyle(fontWeight: FontWeight.w600)),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +332,7 @@ class _PreferencesSectionState extends State<_PreferencesSection> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle, color: Color(0xFF25D366), size: 20),
+                  const Icon(Iconsax.tick_circle5, color: Color(0xFF25D366), size: 20),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(

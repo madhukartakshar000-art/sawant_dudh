@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
 
 class VibodhSettingsScreen extends StatelessWidget {
   final VoidCallback onOpenDrawer;
@@ -17,7 +18,7 @@ class VibodhSettingsScreen extends StatelessWidget {
           style: GoogleFonts.inter(fontWeight: FontWeight.w800),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.menu_rounded),
+          icon: const Icon(Iconsax.menu_1),
           onPressed: onOpenDrawer,
         ),
       ),

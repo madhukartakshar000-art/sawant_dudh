@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -138,7 +139,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF2563EB)),
+              child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
             )
           : Column(
               children: [
@@ -147,15 +148,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   decoration: BoxDecoration(
                     color: cardColor,
                     borderRadius: BorderRadius.circular(16),
-                    boxShadow: isDark
-                        ? []
-                        : [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                    border: Border.all(
+                      color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+                    ),
                   ),
                   child: TableCalendar(
                     firstDay: DateTime.now().subtract(
@@ -180,25 +175,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         fontSize: 16,
                       ),
                       leftChevronIcon: Icon(
-                        Icons.chevron_left,
+                        Iconsax.arrow_left_2,
                         color: textColor,
                       ),
                       rightChevronIcon: Icon(
-                        Icons.chevron_right,
+                        Iconsax.arrow_right_3,
                         color: textColor,
                       ),
                     ),
                     calendarStyle: CalendarStyle(
                       todayDecoration: BoxDecoration(
-                        color: const Color(0xFF2563EB).withValues(alpha: 0.2),
+                        color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
                       todayTextStyle: const TextStyle(
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFF3B82F6),
                         fontWeight: FontWeight.bold,
                       ),
                       selectedDecoration: const BoxDecoration(
-                        color: Color(0xFF2563EB),
+                        color: Color(0xFF3B82F6),
                         shape: BoxShape.circle,
                       ),
                       defaultTextStyle: TextStyle(color: textColor),
@@ -228,7 +223,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           for (int i = 0; i < displayCount; i++) {
                             markers.add(
                               _buildMarker(
-                                isPast ? Colors.green : const Color(0xFF2563EB),
+                                isPast ? Colors.green : const Color(0xFF3B82F6),
                               ),
                             );
                           }
@@ -294,7 +289,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       statusColor = Colors.red;
     } else if (orders.isNotEmpty) {
       statusText = isPast ? strings.delivered : strings.scheduled;
-      statusColor = isPast ? Colors.green : const Color(0xFF2563EB);
+      statusColor = isPast ? Colors.green : const Color(0xFF3B82F6);
     } else {
       statusText = strings.noPauseInfo;
     }
@@ -304,15 +299,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -4),
-                ),
-              ],
+        border: Border(
+          top: BorderSide(
+            color: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+          ),
+        ),
       ),
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -361,7 +352,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Switch(
                   value: !isPaused,
                   onChanged: (val) => _togglePauseDate(dateStr),
-                  activeThumbColor: const Color(0xFF2563EB),
+                  activeThumbColor: const Color(0xFF3B82F6),
                   inactiveThumbColor: Colors.red,
                   inactiveTrackColor: Colors.red.withValues(alpha: 0.3),
                 ),
@@ -376,7 +367,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.beach_access_rounded,
+                      Iconsax.calendar_remove,
                       size: 48,
                       color: Colors.red.withValues(alpha: 0.5),
                     ),
@@ -471,7 +462,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             Text(
                               "₹${order['totalAmount']}",
                               style: const TextStyle(
-                                color: Color(0xFF2563EB),
+                                color: Color(0xFF3B82F6),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14,
                               ),
@@ -516,7 +507,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           Row(
                             children: [
                               Icon(
-                                Icons.access_time_rounded,
+                                Iconsax.clock,
                                 size: 14,
                                 color: subTextColor,
                               ),
@@ -534,7 +525,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           Row(
                             children: [
                               Icon(
-                                Icons.storefront_rounded,
+                                Iconsax.shop,
                                 size: 14,
                                 color: subTextColor,
                               ),
@@ -553,7 +544,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           Row(
                             children: [
                               Icon(
-                                Icons.payment_rounded,
+                                Iconsax.card,
                                 size: 14,
                                 color: subTextColor,
                               ),
@@ -584,7 +575,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.calendar_month_rounded,
+                      Iconsax.calendar,
                       size: 48,
                       color: subTextColor.withValues(alpha: 0.5),
                     ),
@@ -607,7 +598,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.add, color: Colors.white),
+                      icon: const Icon(Iconsax.add, color: Colors.white),
                       label: const Text(
                         "Add Items",
                         style: TextStyle(
@@ -616,7 +607,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
+                        backgroundColor: const Color(0xFF3B82F6),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
                           vertical: 12,

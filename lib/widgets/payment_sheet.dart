@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -68,7 +69,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
   String? _pendingTxnRef;
 
   // Color constants
-  static const Color _primaryColor = Color(0xFF2563EB);
+  static const Color _primaryColor = Color(0xFF3B82F6);
   static const Color _successColor = Color(0xFF10B981);
   static const Color _creditColor = Color(0xFF8B5CF6);
   static const String _savedUpiPrefsKey = 'saved_upi_ids';
@@ -318,7 +319,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.history_rounded, size: 12, color: _primaryColor),
+                        Icon(Iconsax.clock, size: 12, color: _primaryColor),
                         const SizedBox(width: 4),
                         Text(id,
                             style: TextStyle(
@@ -346,7 +347,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                   decoration: InputDecoration(
                     hintText: 'e.g., 9876543210@ybl or name@upi',
                     hintStyle: TextStyle(color: sub, fontSize: 13),
-                    prefixIcon: Icon(Icons.account_balance_wallet_rounded,
+                    prefixIcon: Icon(Iconsax.wallet,
                         color: _primaryColor, size: 18),
                     filled: true,
                     fillColor: Theme.of(context).brightness == Brightness.dark
@@ -412,7 +413,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                             child: CircularProgressIndicator(
                                 color: Colors.white, strokeWidth: 2),
                           )
-                        : const Icon(Icons.send_rounded,
+                        : const Icon(Iconsax.send_2,
                             size: 16, color: Colors.white),
                     label: Text(
                       _launchingApp == 'manual' ? 'Opening...' : 'Pay with UPI ID',
@@ -541,7 +542,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
               ); // close sheet
             },
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF2563EB),
+              backgroundColor: const Color(0xFF3B82F6),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -615,7 +616,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.bookmark_add_rounded, size: 16, color: Color(0xFFF59E0B)),
+                          const Icon(Iconsax.calendar_add, size: 16, color: Color(0xFFF59E0B)),
                           const SizedBox(width: 8),
                           const Expanded(
                             child: Text(
@@ -642,7 +643,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
-                          widget.isPreBooking ? Icons.bookmark_added_rounded : Icons.lock_rounded,
+                          widget.isPreBooking ? Iconsax.calendar_tick5 : Iconsax.lock_1,
                           color: widget.isPreBooking ? const Color(0xFFF59E0B) : _primaryColor,
                           size: 20,
                         ),
@@ -720,7 +721,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                   // Pre-booking: show "Book & Pay at Counter" first and highlighted
                   if (widget.isPreBooking)
                     _MethodTile(
-                      icon: Icons.bookmark_add_rounded,
+                      icon: Iconsax.calendar_add,
                       iconColor: const Color(0xFFF59E0B),
                       label: 'Book & Pay at Counter',
                       subtitle: 'Reserve now — pay ₹${widget.amount.toStringAsFixed(0)} on delivery day',
@@ -732,7 +733,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                     )
                   else
                     _MethodTile(
-                      icon: Icons.storefront_outlined,
+                      icon: Iconsax.shop,
                       iconColor: _successColor,
                       label: 'Pay at Counter',
                       subtitle: 'Settle when you collect your order',
@@ -743,7 +744,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
                     ),
                   if (widget.canUseCredit)
                     _MethodTile(
-                      icon: Icons.credit_card_outlined,
+                      icon: Iconsax.card,
                       iconColor: _creditColor,
                       label: 'Buy on Credit',
                       subtitle: 'Add to your account balance',
@@ -762,7 +763,7 @@ class _PaymentSheetState extends State<PaymentSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.security_rounded, size: 12, color: sub),
+                  Icon(Iconsax.security, size: 12, color: sub),
                   const SizedBox(width: 5),
                   Text(
                     '256-bit encrypted · Zero-fee UPI',
@@ -999,7 +1000,7 @@ class _MethodTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: sub),
+              Icon(Iconsax.arrow_right_3, size: 14, color: sub),
             ],
           ),
         ),
@@ -1078,7 +1079,7 @@ class _UpiQrSheetState extends State<_UpiQrSheet> {
     final bg = isDark ? const Color(0xFF1E293B) : Colors.white;
     final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-    const primary = Color(0xFF2563EB);
+    const primary = Color(0xFF3B82F6);
     final timerColor = _remainingSeconds < 60 ? Colors.red : primary;
 
     return Container(
@@ -1111,7 +1112,7 @@ class _UpiQrSheetState extends State<_UpiQrSheet> {
                       color: primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.qr_code_2_rounded,
+                    child: const Icon(Iconsax.scan,
                         color: primary, size: 22),
                   ),
                   const SizedBox(width: 12),
@@ -1211,7 +1212,7 @@ class _UpiQrSheetState extends State<_UpiQrSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.timer_outlined, size: 14, color: timerColor),
+                      Icon(Iconsax.timer_1, size: 14, color: timerColor),
                       const SizedBox(width: 5),
                       Text(
                         'Expires in $_timerLabel',
@@ -1270,7 +1271,7 @@ class _UpiQrSheetState extends State<_UpiQrSheet> {
                               _timer?.cancel();
                               widget.onPaid(widget.txnRef);
                             },
-                      icon: const Icon(Icons.check_circle_rounded,
+                      icon: const Icon(Iconsax.tick_circle5,
                           size: 18, color: Colors.white),
                       label: const Text(
                         "I've Paid",

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -259,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white,
-                          border: Border.all(color: const Color(0xFF2563EB), width: 2),
+                          border: Border.all(color: const Color(0xFF3B82F6), width: 2),
                         ),
                         child: ClipOval(
                           child: _profileImage != null
@@ -272,10 +273,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       _existingProfileImageUrl!,
                                       fit: BoxFit.cover,
                                       errorBuilder: (context, error, stackTrace) {
-                                        return const Icon(Icons.person, size: 60, color: Colors.grey);
+                                        return const Icon(Iconsax.user, size: 56, color: Colors.grey);
                                       },
                                     )
-                                  : const Icon(Icons.person, size: 60, color: Colors.grey),
+                                  : const Icon(Iconsax.user, size: 56, color: Colors.grey),
                         ),
                       ),
                       Positioned(
@@ -286,9 +287,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           height: 40,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFF2563EB),
+                            color: Color(0xFF3B82F6),
                           ),
-                          child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                          child: const Icon(Iconsax.camera, color: Colors.white, size: 18),
                         ),
                       ),
                     ],
@@ -407,7 +408,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _updateProfile,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: const Color(0xFF3B82F6),
                     disabledBackgroundColor: Colors.grey[400],
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:iconsax/iconsax.dart';
 import '../providers/language_provider.dart';
 import 'splash_screen.dart';
 
@@ -57,7 +58,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
             children: [
               if (widget.fromSettings) ...[
                 IconButton(
-                  icon: Icon(Icons.arrow_back, color: textColor),
+                  icon: Icon(Iconsax.arrow_left, color: textColor),
                   onPressed: () => Navigator.pop(context),
                   padding: EdgeInsets.zero,
                 ),
@@ -72,10 +73,10 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.1),
+                      color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(Icons.language, color: Color(0xFF2563EB), size: 32),
+                    child: const Icon(Iconsax.global, color: Color(0xFF3B82F6), size: 30),
                   ),
                   const SizedBox(width: 16),
                   Column(
@@ -100,15 +101,12 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF2563EB).withValues(alpha: 0.08) : cardColor,
+                      color: isSelected ? const Color(0xFF3B82F6).withValues(alpha: 0.08) : cardColor,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
-                        width: 2,
+                        color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFFE2E8F0),
+                        width: isSelected ? 2 : 1,
                       ),
-                      boxShadow: isDark
-                          ? []
-                          : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 3))],
                     ),
                     child: Row(
                       children: [
@@ -116,7 +114,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF2563EB) : (isDark ? const Color(0xFF374151) : const Color(0xFFE5E7EB)),
+                            color: isSelected ? const Color(0xFF3B82F6) : (isDark ? const Color(0xFF374151) : const Color(0xFFE5E7EB)),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -139,7 +137,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                         ),
                         const Spacer(),
                         if (isSelected)
-                          const Icon(Icons.check_circle, color: Color(0xFF2563EB), size: 24),
+                          const Icon(Iconsax.tick_circle5, color: Color(0xFF3B82F6), size: 24),
                       ],
                     ),
                   ),
@@ -154,9 +152,9 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                 child: ElevatedButton(
                   onPressed: _selected != null ? _apply : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
+                    backgroundColor: const Color(0xFF3B82F6),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
                     elevation: 0,
                   ),
                   child: const Text('Continue', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: 0.5)),

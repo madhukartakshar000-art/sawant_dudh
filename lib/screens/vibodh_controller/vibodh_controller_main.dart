@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax/iconsax.dart';
+import '../../theme/app_theme.dart';
 import 'vibodh_ops_screen.dart';
 import 'vibodh_history_screen.dart';
 import 'vibodh_drawer.dart';
@@ -8,6 +9,7 @@ import 'shop_settings_screen.dart';
 import 'vibodh_transactions_screen.dart';
 import 'vibodh_analytics_screen.dart';
 import 'vibodh_financial_ledger_screen.dart';
+import 'vibodh_customers_screen.dart';
 
 class VibodhControllerMain extends StatefulWidget {
   const VibodhControllerMain({super.key});
@@ -32,6 +34,8 @@ class _VibodhControllerMainState extends State<VibodhControllerMain> {
       Navigator.push(context, MaterialPageRoute(builder: (_) => VibodhAnalyticsScreen(onOpenDrawer: () => Navigator.pop(context))));
     } else if (index == 3) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const ShopSettingsScreen()));
+    } else if (index == 4) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => VibodhCustomersScreen(onOpenDrawer: () => Navigator.pop(context))));
     }
   }
 
@@ -58,13 +62,12 @@ class _VibodhControllerMainState extends State<VibodhControllerMain> {
       body: screens[_currentBottomNavIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
-            )
-          ]
+          color: isDark ? AppPalette.darkSurface : AppPalette.surface,
+          border: Border(
+            top: BorderSide(
+              color: isDark ? AppPalette.darkBorder : AppPalette.border,
+            ),
+          ),
         ),
         child: BottomNavigationBar(
           currentIndex: _currentBottomNavIndex,
@@ -73,16 +76,29 @@ class _VibodhControllerMainState extends State<VibodhControllerMain> {
               _currentBottomNavIndex = index;
             });
           },
-          backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-          selectedItemColor: const Color(0xFF3B82F6),
-          unselectedItemColor: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade400,
-          selectedLabelStyle: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 12),
-          unselectedLabelStyle: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 12),
+          backgroundColor: isDark ? AppPalette.darkSurface : AppPalette.surface,
+          selectedItemColor: isDark ? AppPalette.darkPrimary : AppPalette.primary,
+          unselectedItemColor: isDark ? AppPalette.darkInkMuted : AppPalette.inkMuted,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
+          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11),
           type: BottomNavigationBarType.fixed,
+          elevation: 0,
           items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.flash_on_rounded), label: 'Operations'),
-            BottomNavigationBarItem(icon: Icon(Icons.inventory_2_rounded), label: 'Inventory'),
-            BottomNavigationBarItem(icon: Icon(Icons.receipt_long_rounded), label: 'Transactions'),
+            BottomNavigationBarItem(
+              icon: Icon(Iconsax.flash_1),
+              activeIcon: Icon(Iconsax.flash_15),
+              label: 'Operations',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Iconsax.box),
+              activeIcon: Icon(Iconsax.box5),
+              label: 'Inventory',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Iconsax.receipt_2),
+              activeIcon: Icon(Iconsax.receipt_21),
+              label: 'Transactions',
+            ),
           ],
         ),
       ),

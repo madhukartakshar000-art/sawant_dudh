@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'screens/splash_screen.dart';
+import 'theme/app_theme.dart';
 import 'providers/language_provider.dart';
 import 'services/catalog_seeder.dart';
 import 'services/connectivity_service.dart';
@@ -60,36 +61,10 @@ class ShudhApp extends StatelessWidget {
                 GlobalCupertinoLocalizations.delegate,
               ],
 
-              // Theme Engine
+              // Theme Engine — centralised teal-emerald design system
               themeMode: currentMode,
-
-              // LIGHT THEME: Purity & Nature
-              theme: ThemeData(
-                brightness: Brightness.light,
-                scaffoldBackgroundColor: const Color(0xFFFAF9F6), // Creamy Bone White
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: const Color(0xFF6B8E23), // Sage/Olive Green
-                  primary: const Color(0xFF4A6741),   // Forest Green
-                  secondary: const Color(0xFF8FBC8F), // Dark Sea Green
-                  surface: Colors.white,
-                  brightness: Brightness.light,
-                ),
-                useMaterial3: true,
-              ),
-
-              // DARK THEME: Earthy & Deep Environment
-              darkTheme: ThemeData(
-                brightness: Brightness.dark,
-                scaffoldBackgroundColor: const Color(0xFF1B2418), // Deep Forest Moss
-                colorScheme: ColorScheme.fromSeed(
-                  seedColor: const Color(0xFF8FBC8F),
-                  primary: const Color(0xFFC5E1A5),   // Pale Green
-                  secondary: const Color(0xFF6B8E23),
-                  surface: const Color(0xFF2D3B2A),   // Dark Moss Surface
-                  brightness: Brightness.dark,
-                ),
-                useMaterial3: true,
-              ),
+              theme: AppTheme.light,
+              darkTheme: AppTheme.dark,
 
               home: const SplashScreen(),
             );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -22,19 +24,43 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _verificationId;
   int? _forceResendingToken;
 
+  // Resend cooldown (prevents tripping Firebase's anti-abuse throttle)
+  static const int _cooldownDuration = 30;
+  int _cooldownSeconds = 0;
+  Timer? _cooldownTimer;
+
+  void _startCooldown() {
+    _cooldownTimer?.cancel();
+    setState(() => _cooldownSeconds = _cooldownDuration);
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      setState(() {
+        _cooldownSeconds--;
+        if (_cooldownSeconds <= 0) timer.cancel();
+      });
+    });
+  }
+
   Future<void> _sendOtp() async {
+    if (_cooldownSeconds > 0) return; // still cooling down
+
     final digitsOnly = _phoneController.text.replaceAll(RegExp(r'\D'), '');
     if (digitsOnly.length != 10) {
       _showErrorSnackBar('Please enter a valid 10-digit mobile number.');
       return;
     }
 
+    _startCooldown();
     setState(() => _isLoading = true);
 
     try {
       await _authService.sendOtp(
         phoneNumber: _phoneController.text,
         onCodeSent: (String verificationId, int? resendToken) {
+          debugPrint('OTP ► codeSent OK (verificationId received) — SMS should arrive');
           if (!mounted) return;
           setState(() {
             _verificationId = verificationId;
@@ -56,6 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         },
         onVerificationFailed: (FirebaseAuthException e) {
+          debugPrint('OTP ✗ verificationFailed → code=${e.code}  message=${e.message}');
           if (!mounted) return;
           _showErrorSnackBar(e.message ?? 'Authentication failed.');
         },
@@ -112,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Access Granted.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-        backgroundColor: const Color(0xFF2563EB),
+        backgroundColor: const Color(0xFF3B82F6),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -131,6 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
     _authService.stopListeningForSms();
     _phoneController.dispose();
     _otpController.dispose();
@@ -161,17 +189,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(32),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.95), // Premium frosted feel
+                    color: Colors.white.withValues(alpha: 0.97), // Clean frosted surface
                     borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 20, offset: const Offset(0, 10)),
-                    ],
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Icon(Icons.water_drop, size: 48, color: Color(0xFF2563EB)),
+                      const Icon(Icons.water_drop, size: 48, color: Color(0xFF3B82F6)),
                       const SizedBox(height: 16),
                       Text(
                         strings.loginTitle,
@@ -236,23 +261,46 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(
                         height: 56,
                         child: ElevatedButton(
-                          onPressed: _isLoading ? null : (_isOtpSent ? _verifyOtp : _sendOtp),
+                          onPressed: _isLoading
+                              ? null
+                              : (_isOtpSent
+                                  ? _verifyOtp
+                                  : (_cooldownSeconds > 0 ? null : _sendOtp)),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2563EB),
+                            backgroundColor: const Color(0xFF3B82F6),
                             foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            disabledBackgroundColor: const Color(0xFF3B82F6).withValues(alpha: 0.4),
+                            disabledForegroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
                           ),
                           child: _isLoading
                               ? const CircularProgressIndicator(color: Colors.white)
-                              : Text(_isOtpSent ? strings.verifyOtp : strings.sendOtp, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                              : Text(
+                                  _isOtpSent
+                                      ? strings.verifyOtp
+                                      : (_cooldownSeconds > 0
+                                          ? 'Resend in ${_cooldownSeconds}s'
+                                          : strings.sendOtp),
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                         ),
                       ),
-                      
-                      if (_isOtpSent)
+
+                      if (_isOtpSent) ...[
+                        TextButton(
+                          onPressed: _cooldownSeconds > 0 ? null : _sendOtp,
+                          child: Text(
+                            _cooldownSeconds > 0 ? 'Resend OTP in ${_cooldownSeconds}s' : 'Resend OTP',
+                            style: TextStyle(
+                              color: _cooldownSeconds > 0 ? const Color(0xFF9CA3AF) : const Color(0xFF3B82F6),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                         TextButton(
                           onPressed: () => setState(() { _isOtpSent = false; _otpController.clear(); }),
-                          child: const Text('Change Number', style: TextStyle(color: Color(0xFF2563EB))),
+                          child: const Text('Change Number', style: TextStyle(color: Color(0xFF6B7280))),
                         ),
+                      ],
                     ],
                   ),
                 ),
